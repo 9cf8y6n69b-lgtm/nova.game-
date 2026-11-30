@@ -7,12 +7,13 @@ from discord import app_commands
 from common import *
 import games_solo  # noqa: F401  (يسجّل الألعاب الفردية)
 import games_group  # noqa: F401  (يسجّل ألعاب السيرفر)
+import games_bomb  # noqa: F401  (يسجّل لعبة بومب)
 from economy import (cmd_points, cmd_top, cmd_coins, cmd_daily, cmd_transfer, cmd_give, cmd_shop, cmd_bag, cmd_event)
 from dashboard import start_web, password, base_url, invite_url
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 SOLO_ORDER = ["اسرع", "فكك", "شركة", "اشبك", "صحح", "اعكس", "عكس", "جمع", "مفرد", "حرف", "اعلام", "عواصم", "ضرب", "طرح", "ادمج"]
-GROUP_ORDER = ["روليت", "هايد", "لغم", "وصل", "مافيا", "كراسي", "اكس", "حجره", "تصويت"]
+GROUP_ORDER = ["روليت", "هايد", "لغم", "بومب", "وصل", "مافيا", "كراسي", "اكس", "حجره", "تصويت"]
 SOLO = [n for n in SOLO_ORDER if n in GAMES]
 GROUP = [n for n in GROUP_ORDER if n in GAMES]
 NOMENTION = discord.AllowedMentions.none()
@@ -23,10 +24,14 @@ STATES = {"online": discord.Status.online, "idle": discord.Status.idle,
           "dnd": discord.Status.dnd, "invisible": discord.Status.invisible}
 
 
+TWITCH_URL = os.environ.get("TWITCH_URL", "https://www.twitch.tv/norvstore")  # رابط قناة التويتش (لازم twitch.tv أو youtube عشان تطلع حالة البث البنفسجية)
+
+
 async def apply_status():
-    s = DB.d.get("status", {"text": "NOVA STORE Games 🎮", "state": "online", "activity": "playing"})
+    s = DB.d.get("status", {"text": "Norv Store 🎮", "state": "online", "activity": "streaming"})
     AT = discord.ActivityType
     kinds = {
+        "streaming": discord.Streaming(name=s["text"], url=s.get("url") or TWITCH_URL),
         "playing": discord.Game(s["text"]),
         "watching": discord.Activity(type=AT.watching, name=s["text"]),
         "listening": discord.Activity(type=AT.listening, name=s["text"]),
@@ -302,19 +307,19 @@ async def resetpoints(inter: discord.Interaction, member: discord.Member = None)
 
 
 @bot.tree.command(name="setstatus", description="غيّر حالة البوت")
-@app_commands.describe(text="نص الحالة", state="الحالة", activity="نوع النشاط")
+@app_commands.describe(text="نص الحالة", state="الحالة", activity="نوع النشاط", url="رابط قناة تويتش (للبث)")
 @app_commands.choices(
     state=[app_commands.Choice(name=a, value=b) for a, b in
            (("متصل", "online"), ("خامل", "idle"), ("مشغول", "dnd"), ("غير مرئي", "invisible"))],
     activity=[app_commands.Choice(name=a, value=b) for a, b in
-              (("يلعب", "playing"), ("يشاهد", "watching"), ("يستمع", "listening"), ("يتنافس", "competing"))],
+              (("بث تويتش", "streaming"), ("يلعب", "playing"), ("يشاهد", "watching"), ("يستمع", "listening"), ("يتنافس", "competing"))],
 )
 async def setstatus(inter: discord.Interaction, text: str, state: app_commands.Choice[str] = None,
-                    activity: app_commands.Choice[str] = None):
+                    activity: app_commands.Choice[str] = None, url: str = None):
     if not inter.user.guild_permissions.administrator:
         return await inter.response.send_message("للإدارة فقط", ephemeral=True)
     DB.d["status"] = {"text": text[:100], "state": state.value if state else "online",
-                      "activity": activity.value if activity else "playing"}
+                      "activity": activity.value if activity else "streaming", "url": (url or "").strip()}
     DB.save()
     await apply_status()
     await inter.response.send_message("✅ تم تغيير حالة البوت", ephemeral=True)

@@ -29,14 +29,14 @@ async def cmd_points(ctx, member=None):
 async def cmd_top(ctx):
     await ctx.defer()
     users = DB.guild(ctx.guild.id).get("users", {})
-    top = sorted(((int(uid), u) for uid, u in users.items() if u.get("points", 0) > 0), key=lambda x: -x[1]["points"])[:10]
+    top = sorted(((int(uid), u) for uid, u in users.items() if u.get("points", 0) > 0), key=lambda x: -x[1]["points"])[:5]
     if not top:
         return await ctx.send(content="ما فيه نقاط للحين 🙂")
     members = [ctx.guild.get_member(uid) for uid, _ in top]
     avs = await asyncio.gather(*[avatar_bytes(m, 64) if m else asyncio.sleep(0, None) for m in members])
-    rows = [(k + 1, (m.display_name if m else u.get("name") or str(uid)), u["points"], av)
+    rows = [(k + 1, (m.display_name if m else u.get("name") or str(uid)), u["points"], u.get("best"), av)
             for k, ((uid, u), m, av) in enumerate(zip(top, members, avs))]
-    buf = await asyncio.to_thread(leaderboard_image, rows)
+    buf = await asyncio.to_thread(cards.top5_card, rows)
     await ctx.send(content=ctx.author.mention, file=discord.File(buf, "top.png"), allowed_mentions=NOMENTION)
 
 

@@ -134,3 +134,12 @@ COMPANIES = [
     ("اكبر شركة توصيل طرود شعارها بني", "يو بي اس", "ups"), ("شركة بيتزا شعارها قبعة حمراء", "بيتزا هت", "pizza hut"),
     ("مطعم دجاج مقلي شعاره عقيد", "كنتاكي", "kfc"), ("مطعم برجر شعاره ملك", "برجر كنج", "burger king"),
 ]
+
+
+# ---- أسئلة إضافية (data_more.py)
+from data_more import EXTRA_WORDS, EXTRA_OPPOSITES, EXTRA_PLURALS, EXTRA_COMPANIES  # noqa: E402
+
+WORDS = list(dict.fromkeys(WORDS + EXTRA_WORDS))
+PLURALS = PLURALS + EXTRA_PLURALS
+OPPOSITES = OPPOSITES + EXTRA_OPPOSITES
+COMPANIES = COMPANIES + EXTRA_COMPANIES

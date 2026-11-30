@@ -9,15 +9,16 @@ import traceback
 
 import discord
 from discord.ext import commands
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter, features
+import cards
+from cards import ar, font, to_buf, circle_avatar, stats_card, EMBED_COLOR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 IMG_DIR = os.path.join(DIR, "images")
 CUSTOM_DIR = os.path.join(IMG_DIR, "custom")
-BANNER = os.path.join(DIR, "nova_banner.jpg")
-FONT = os.path.join(DIR, "fonts", "DejaVuSans-Bold.ttf")
+BANNER = os.path.join(DIR, "norv_banner.png")
 DATA = os.path.join(DIR, "data.json")
-COLOR = 0x2B2D31
+COLOR = EMBED_COLOR  # لون Norv (بني/بيج من الهوية)
+BRAND = "Norv Store"
 os.makedirs(CUSTOM_DIR, exist_ok=True)
 
 # "guild" = لعبة وحدة لكل السيرفر ، "channel" = لعبة وحدة لكل روم
@@ -128,147 +129,20 @@ def game_image(slug):
 
 
 def banner_file():
-    return discord.File(BANNER, filename="banner.jpg")
+    return discord.File(BANNER, filename="banner.png")
 
 
 def gfile(g):
-    return discord.File(game_image(g.slug), filename="banner.jpg")
+    p = game_image(g.slug)
+    return discord.File(p, filename="game" + os.path.splitext(p)[1])
 
 
 def mk(title, desc="", big=False):
     e = discord.Embed(title=title, description=desc, color=COLOR)
     if big:
         e.set_image(url="attachment://banner.jpg")
-    e.set_footer(text="NOVA STORE")
+    e.set_footer(text=BRAND)
     return e
-
-
-RAQM = features.check("raqm")
-try:
-    import arabic_reshaper
-    from bidi.algorithm import get_display
-
-    _SHAPER = True
-except Exception:
-    _SHAPER = False
-
-
-def ar(t):
-    """تجهيز النص العربي للرسم بـ Pillow"""
-    if RAQM or not _SHAPER:
-        return t
-    return get_display(arabic_reshaper.reshape(t))
-
-
-def font(size):
-    try:
-        return ImageFont.truetype(FONT, size)
-    except OSError:
-        return ImageFont.load_default()
-
-
-def banner_bg(w, h, bright=0.42, blur=3, accent=None):
-    b = Image.open(BANNER).convert("RGB")
-    bw, bh = b.size
-    cw = int(bw * random.uniform(0.3, 0.6))
-    ch = int(cw * h / w)
-    if ch > bh:
-        ch = bh
-        cw = int(ch * w / h)
-    x, y = random.randint(0, bw - cw), random.randint(0, bh - ch)
-    img = b.crop((x, y, x + cw, y + ch)).resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur))
-    img = ImageEnhance.Brightness(img).enhance(bright)
-    if accent:
-        img = Image.blend(img, Image.new("RGB", (w, h), accent), 0.25)
-    return img
-
-
-def to_buf(img):
-    buf = io.BytesIO()
-    img.save(buf, "PNG")
-    buf.seek(0)
-    return buf
-
-
-def circle_avatar(avatar_bytes, size):
-    if avatar_bytes:
-        av = Image.open(io.BytesIO(avatar_bytes)).convert("RGBA").resize((size, size))
-    else:
-        av = Image.new("RGBA", (size, size), (90, 90, 100, 255))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
-    return av, mask
-
-
-def word_image(text):
-    """مربع صورة فيه كلمة (للعبة اسرع)"""
-    W, H = 640, 340
-    img = banner_bg(W, H, 0.4, 4, (40, 90, 160))
-    d = ImageDraw.Draw(img)
-    for _ in range(7):
-        g = random.randint(90, 160)
-        d.line((random.randint(0, W), random.randint(0, H), random.randint(0, W), random.randint(0, H)), fill=(g, g, g), width=1)
-    t = ar(text)
-    size = 110
-    f = font(size)
-    while d.textlength(t, font=f) > W - 70 and size > 30:
-        size -= 6
-        f = font(size)
-    d.text((W // 2, H // 2), t, font=f, fill=(255, 255, 255), anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
-    return to_buf(img)
-
-
-def winner_card(img_path, avatar_bytes):
-    bg = Image.open(img_path).convert("RGB").resize((800, 450))
-    bg = ImageEnhance.Brightness(bg).enhance(0.55)
-    av, mask = circle_avatar(avatar_bytes, 220)
-    d = ImageDraw.Draw(bg)
-    cx, cy = 400, 245
-    d.ellipse((cx - 124, cy - 124, cx + 124, cy + 124), fill=(255, 205, 40))
-    bg.paste(av, (cx - 110, cy - 110), mask)
-    d.polygon([(cx - 70, cy - 125), (cx - 80, cy - 185), (cx - 35, cy - 150), (cx, cy - 200),
-               (cx + 35, cy - 150), (cx + 80, cy - 185), (cx + 70, cy - 125)], fill=(255, 205, 40), outline="white")
-    return to_buf(bg)
-
-
-def stats_card(name, avatar_bytes, points, best):
-    W, H = 760, 300
-    img = Image.new("RGB", (W, H), (20, 15, 10))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((8, 8, W - 8, H - 8), 34, outline=(245, 245, 250), width=5)
-    av, mask = circle_avatar(avatar_bytes, 190)
-    d.ellipse((50, 52, 262, 264), outline=(245, 245, 250), width=4)
-    img.paste(av, (61, 63), mask)
-    d.line((320, 40, 320, 260), fill=(245, 245, 250), width=3)
-    d.text((350, 62), ar(name)[:22], font=font(34), fill=(245, 245, 250), anchor="lm")
-    d.line((350, 92, 540, 92), fill=(245, 245, 250), width=3)
-    rows = [("النقاط", str(points)), ("أسرع زمن", f"{best:.2f}ث" if best else "—")]
-    for k, (lab, val) in enumerate(rows):
-        y = 118 + k * 74
-        d.rounded_rectangle((350, y, 725, y + 56), 22, outline=(245, 245, 250), width=3)
-        d.text((372, y + 28), ar(lab), font=font(26), fill=(245, 245, 250), anchor="lm")
-        d.text((705, y + 28), ar(val), font=font(26), fill=(245, 245, 250), anchor="rm")
-    return to_buf(img)
-
-
-def leaderboard_image(rows):
-    """rows: [(rank, name, points, avatar_bytes)]"""
-    W = 780
-    H = 110 + len(rows) * 72
-    img = Image.new("RGB", (W, H), (22, 16, 10))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((8, 8, W - 8, H - 8), 30, outline=(245, 245, 250), width=5)
-    d.text((W // 2, 52), ar("توب النقاط"), font=font(36), fill=(245, 245, 250), anchor="mm")
-    d.line((40, 90, W - 40, 90), fill=(245, 245, 250), width=3)
-    for k, (rank, name, pts, avb) in enumerate(rows):
-        y = 106 + k * 72
-        d.rounded_rectangle((34, y, W - 34, y + 62), 20, outline=(245, 245, 250), width=4 if k == 0 else 2)
-        d.text((62, y + 31), f"#{rank}", font=font(24), fill=(255, 205, 40) if k == 0 else (245, 245, 250), anchor="lm")
-        av, mask = circle_avatar(avb, 46)
-        img.paste(av, (118, y + 8), mask)
-        d.text((184, y + 31), ar(name)[:24], font=font(24), fill=(245, 245, 250), anchor="lm")
-        d.text((W - 62, y + 31), f"{pts} ★", font=font(24), fill=(245, 245, 250), anchor="rm")
-    return to_buf(img)
 
 
 async def avatar_bytes(member, size=256):
@@ -369,7 +243,7 @@ async def scoreboard(g, scores):
     try:
         mem = await get_member(g, top[0][0])
         av = await avatar_bytes(mem)
-        buf = await asyncio.to_thread(winner_card, game_image(g.slug), av)
+        buf = await asyncio.to_thread(cards.win_card, av, mem.display_name if mem else "Norv")
         card = discord.File(buf, "winner.png")
     except Exception:
         pass
@@ -377,7 +251,21 @@ async def scoreboard(g, scores):
     return top[0][0]
 
 
-async def finish(g, winners, points=1, coins=3):
+async def win_image(g, winners):
+    """بطاقة الفوز من قوالب Norv (فائز واحد = single-win ، أكثر = multi-win)"""
+    try:
+        avs = [await avatar_bytes(w) for w in winners]
+        if len(winners) == 1:
+            buf = await asyncio.to_thread(cards.win_card, avs[0], winners[0].display_name)
+        else:
+            buf = await asyncio.to_thread(cards.multi_win_card, [(a, w.display_name) for a, w in zip(avs, winners)])
+        return discord.File(buf, "win.png")
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
+async def finish(g, winners, points=1, coins=3, card=True):
     winners = [w for w in winners if getattr(w, "id", -1) > 0]
     if not winners:
         return
@@ -393,7 +281,19 @@ async def finish(g, winners, points=1, coins=3):
             u["coins"] += coins
             lines.append(f"{w.mention}: +{points} نقطة و +{coins} عملة")
     DB.save()
-    await say(g, "🎁 الجوائز", "\n".join(lines))
+    file = await win_image(g, winners) if card else None
+    await say(g, "🎁 الجوائز", "\n".join(lines), file=file)
+
+
+async def vs_image(g, p1, p2, title="🆚 المواجهة", desc=""):
+    """يرسل صورة VS (قالب vs) بأفاتار اللاعبين"""
+    try:
+        a1 = await avatar_bytes(p1) if getattr(p1, "id", -1) > 0 else None
+        a2 = await avatar_bytes(p2) if getattr(p2, "id", -1) > 0 else None
+        buf = await asyncio.to_thread(cards.vs_card, a1, a2)
+        await say(g, title, desc or f"{p1.mention}  🆚  {p2.mention}", file=discord.File(buf, "vs.png"))
+    except Exception:
+        traceback.print_exc()
 
 
 def reward(g, member, points=1, coins=0):
@@ -437,6 +337,8 @@ EXPLAIN = {
              "• البوت يختار لاعب عشوائي ليكون **الباحث**\n• الباحث لديه **3 محاولات** فقط للعثور على الآخرين\n• كل محاولة تكشف عن مكان واحد فقط\n"
              "• إذا وجد لاعب، يخرج من اللعبة\n• إذا لم يجد أحد، ينتقل للجولة التالية\n\n🔄 **الجولات:**\n• بعد كل جولة، يغير الجميع أماكنهم\n"
              "• يتم اختيار باحث جديد\n• تستمر حتى يبقى لاعب واحد\n\n🏆 **الفوز:** آخر لاعب متبقي يفوز!"),
+    "bomb": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول\n2- القنبلة تنعطى للاعب عشوائي مع سؤال\n3- جاوب صح خلال الوقت (10 ثواني افتراضياً) وتروح القنبلة للاعب ثاني\n"
+             "4- إذا جاوبت غلط أو انتهى الوقت تنفجر القنبلة وتطلع من اللعبة 💥\n5- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
     "connect": ("**طريقة اللعب:**\n1- لاعبين اثنين\n2- كل لاعب يختار عمود ليسقط فيه قرصه\n3- أول من يجمع 4 أقراص متتالية (أفقي أو عمودي أو قطري) يفوز"),
 }
 

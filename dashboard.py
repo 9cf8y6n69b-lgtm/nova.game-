@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 from common import DB, GAMES, CUSTOM_DIR, game_image, bot, norm
 
-DEFAULT_LOBBY = {"roulette": 60, "mafia": 60, "mine": 30, "chairs": 30, "rps": 10, "hide": 30, "connect": 30, "xo": 30}
+DEFAULT_LOBBY = {"bomb": 30, "roulette": 60, "mafia": 60, "mine": 30, "chairs": 30, "rps": 10, "hide": 30, "connect": 30, "xo": 30}
 INVITE_PERMS = 248896
 QTYPES = {
     "words": ("كلمات (فكك/اشبك/اعكس/صحح/ادمج/اسرع)", "كلمة"),
@@ -19,18 +19,19 @@ QTYPES = {
     "plurals": ("جمع / مفرد", "المفرد | الجمع | بديل (اختياري)"),
     "capitals": ("عواصم", "الدولة | العاصمة | بديل (اختياري)"),
     "companies": ("شركة", "وصف الشركة | الاسم | بديل (اختياري)"),
+    "bomb": ("بومب (سؤال عام)", "السؤال | الجواب | بديل (اختياري)"),
 }
 esc = html.escape
 CSS = """
-*{box-sizing:border-box}body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;background:#14141a;color:#eee;margin:0;direction:rtl}
+*{box-sizing:border-box}body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;background:#2a241f;color:#f3ece1;margin:0;direction:rtl}
 .wrap{max-width:900px;margin:auto;padding:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-nav a,.btn,button{background:#5865f2;color:#fff;text-decoration:none;padding:9px 13px;border-radius:9px;border:0;font:inherit;cursor:pointer;display:inline-block}
-nav a{background:#262634}button.red,.btn.red{background:#c0392b}button.gray{background:#444}
-h1{margin:4px 0 12px}h2{margin:20px 0 8px;color:#9ad}.card{background:#1e1e28;border-radius:14px;padding:14px;margin:10px 0}
+nav a,.btn,button{background:#9c8a73;color:#fff;text-decoration:none;padding:9px 13px;border-radius:9px;border:0;font:inherit;cursor:pointer;display:inline-block}
+nav a{background:#3a322b}button.red,.btn.red{background:#c0392b}button.gray{background:#5c5045}
+h1{margin:4px 0 12px}h2{margin:20px 0 8px;color:#decfbf}.card{background:#342d27;border-radius:14px;padding:14px;margin:10px 0}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}img{width:160px;height:90px;object-fit:cover;border-radius:8px}
-input,select,textarea{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid #444;background:#2a2a36;color:#eee;max-width:100%}
+input,select,textarea{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid #7a6b5a;background:#40372f;color:#f3ece1;max-width:100%}
 label{display:block;margin:8px 0}small{color:#9a9}.ok{background:#1f3d2a;padding:10px;border-radius:10px;margin-bottom:10px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #333;text-align:right}code{background:#2a2a36;padding:2px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #4d4238;text-align:right}code{background:#40372f;padding:2px 6px;border-radius:6px}
 """
 
 
@@ -91,14 +92,14 @@ def layout(body, request=None):
     nav = ('<a href="/dashboard">🏠 الرئيسية</a><a href="/dashboard/settings">⚙️ الإعدادات</a>'
            '<a href="/dashboard/games">🎮 الألعاب والصور</a><a href="/dashboard/questions">❓ الأسئلة</a><a href="/logout">🚪 خروج</a>')
     return web.Response(text=f"""<!doctype html><html lang="ar"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA STORE Dashboard</title><style>{CSS}</style></head>
-<body><div class="wrap"><h1>🎮 لوحة تحكم NOVA STORE</h1><nav>{nav}</nav>{f'<div class="ok">✅ {msg}</div>' if msg else ''}{body}</div></body></html>""",
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Norv Store Dashboard</title><style>{CSS}</style></head>
+<body><div class="wrap"><h1>🎮 لوحة تحكم Norv Store</h1><nav>{nav}</nav>{f'<div class="ok">✅ {msg}</div>' if msg else ''}{body}</div></body></html>""",
                         content_type="text/html")
 
 
 # ------------------------------------------------------------------ login
 async def index(request):
-    return web.Response(text="NOVA STORE bot is running ✅")
+    return web.Response(text="Norv Store bot is running ✅")
 
 
 async def login_page(request):

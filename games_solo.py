@@ -57,58 +57,57 @@ def corrupt(w):
 # ---------------------------------------------------------------- makers -> (prompt, check, reveal, file)
 async def mk_fast():
     w = random.choice(words())
-    buf = await asyncio.to_thread(word_image, w)
-    return "اكتب الكلمة اللي في الصورة بأسرع وقت!", *exact([w]), discord.File(buf, "word.png")
+    return "اكتب الكلمة اللي في الصورة بأسرع وقت!", w, *exact([w]), None
 
 
 async def mk_fakk():
     w = random.choice(words())
-    return f"فكّك الكلمة (حرف حرف بمسافات)، مثال: ارنب ← ا ر ن ب\n# {w}", *exact([" ".join(w)]), None
+    return "فكّك الكلمة (حرف حرف بمسافات)، مثال: ارنب ← ا ر ن ب", w, *exact([" ".join(w)]), None
 
 
 async def mk_asbk():
     w = random.choice(words())
-    return f"اشبك الحروف واكتب الكلمة:\n# {' '.join(w)}", *exact([w]), None
+    return "اشبك الحروف واكتب الكلمة:", " ".join(w), *exact([w]), None
 
 
 async def mk_dmj():
     a, b = random.sample(words(), 2)
-    return f"ادمج الكلمتين في كلمة وحدة بدون مسافة:\n# {a}  +  {b}", *exact([a + b]), None
+    return "ادمج الكلمتين في كلمة وحدة بدون مسافة:", f"{a}  +  {b}", *exact([a + b]), None
 
 
 async def mk_reverse():
     w = random.choice(words())
-    return f"الحروف مقلوبة! اكتب الكلمة الصحيحة:\n# {' '.join(w[::-1])}", *exact([w]), None
+    return "الحروف مقلوبة! اكتب الكلمة الصحيحة:", " ".join(w[::-1]), *exact([w]), None
 
 
 async def mk_fix():
     w = random.choice(words())
-    return f"صحّح الكلمة واكتبها صح:\n# {corrupt(w)}", *exact([w]), None
+    return "صحّح الكلمة واكتبها صح:", corrupt(w), *exact([w]), None
 
 
 async def mk_plural():
     q = random.choice(plurals())
-    return f"اكتب **جمع** الكلمة:\n# {q[0]}", *exact(list(q[1:])), None
+    return "اكتب **جمع** الكلمة:", q[0], *exact(list(q[1:])), None
 
 
 async def mk_singular():
     q = random.choice(plurals())
-    return f"اكتب **مفرد** الكلمة:\n# {q[1]}", *exact([q[0]]), None
+    return "اكتب **مفرد** الكلمة:", q[1], *exact([q[0]]), None
 
 
 async def mk_opposite():
     q = random.choice(opposites())
-    return f"اكتب **عكس** الكلمة:\n# {q[0]}", *exact(list(q[1:])), None
+    return "اكتب **عكس** الكلمة:", q[0], *exact(list(q[1:])), None
 
 
 async def mk_capital():
     q = random.choice(capitals())
-    return f"ما هي عاصمة:\n# {q[0]}", *exact(list(q[1:])), None
+    return "ما هي عاصمة هذه الدولة؟", q[0], *exact(list(q[1:])), None
 
 
 async def mk_company():
     q = random.choice(companies())
-    return f"ما اسم الشركة؟\n# {q[0]}", *exact(list(q[1:])), None
+    return "ما اسم الشركة؟", q[0], *exact(list(q[1:])), None
 
 
 FLAG_DIR = os.path.join(IMG_DIR, "flags")
@@ -144,20 +143,20 @@ async def mk_flag():
     q = random.choice(FLAGS)
     data = await flag_bytes(q[0])
     if data:
-        return "ما اسم هذه الدولة؟", *exact(list(q[1:])), discord.File(io.BytesIO(data), "flag.png")
+        return "ما اسم هذه الدولة؟", "", *exact(list(q[1:])), data
     emoji = "".join(chr(0x1F1E6 + ord(c) - 65) for c in q[0])
-    return f"ما اسم هذه الدولة؟\n# {emoji}", *exact(list(q[1:])), None
+    return f"ما اسم هذه الدولة؟\n# {emoji}", None, *exact(list(q[1:])), None
 
 
 async def mk_mul():
     a, b = random.randint(2, 12), random.randint(2, 12)
-    return f"احسب الناتج:\n# {ar_digits(a)} × {ar_digits(b)}", *exact([str(a * b)]), None
+    return "احسب الناتج:", f"{ar_digits(a)} × {ar_digits(b)}", *exact([str(a * b)]), None
 
 
 async def mk_sub():
     a = random.randint(20, 99)
     b = random.randint(3, a - 1)
-    return f"احسب الناتج:\n# {ar_digits(a)} − {ar_digits(b)}", *exact([str(a - b)]), None
+    return "احسب الناتج:", f"{ar_digits(a)} − {ar_digits(b)}", *exact([str(a - b)]), None
 
 
 async def mk_harf():
@@ -168,7 +167,7 @@ async def mk_harf():
         n = norm(c)
         return len(n.split()) == 1 and len(n) >= 3 and n[0] == nl and n not in reserved()
 
-    return f"اكتب كلمة من نوع **{cat}** تبدأ بحرف:\n# {letter}", chk, f"أي {cat} تبدأ بـ {letter}", None
+    return f"اكتب كلمة من نوع **{cat}** تبدأ بالحرف اللي في الصورة", f"{cat}  ←  {letter}", chk, f"أي {cat} تبدأ بـ {letter}", None
 
 
 # ---------------------------------------------------------------- rounds
@@ -176,8 +175,16 @@ async def solo_rounds(g, title, make, n=5):
     scores = {}
     timeout = g.T()
     for r in range(1, n + 1):
-        prompt, chk, reveal, file = await make()
-        await say(g, f"{title} — جولة {r}/{n}", prompt, file=file)
+        instr, shown, chk, reveal, extra = await make()
+        file, desc = None, instr
+        if shown is not None:
+            try:
+                buf = await asyncio.to_thread(cards.mini_card, g.slug, shown, extra)
+                file = discord.File(buf, "q.png")
+            except Exception:
+                traceback.print_exc()
+                desc = instr + (f"\n# {shown}" if shown else "")
+        await say(g, f"{title} — جولة {r}/{n}", desc, file=file)
         t0 = time.monotonic()
         m = await first_answer(g, chk, timeout)
         if m:
@@ -198,7 +205,7 @@ async def solo_rounds(g, title, make, n=5):
         await asyncio.sleep(2)
     top = await scoreboard(g, scores)
     if g.event_points and top:
-        await finish(g, [await get_member(g, top)])
+        await finish(g, [await get_member(g, top)], card=False)
 
 
 def solo(name, slug, title, make, t=20):

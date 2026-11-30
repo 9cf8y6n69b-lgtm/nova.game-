@@ -167,6 +167,7 @@ async def g_xo(g):
         pl = await lobby(g, "", 2, 2, 30, prejoin=True)
         if not pl:
             return
+    await vs_image(g, pl[0], pl[1], "❌⭕ اكس او")
     v = TTT(pl[0], pl[1])
     m = await g.channel.send(embed=v.emb(), view=v)
     g.views.append((v, m))
@@ -221,6 +222,8 @@ async def g_rps(g):
         for attempt in range(1, 4):
             if not pairs:
                 break
+            if len(pairs) == 1 and attempt == 1 and not bye:
+                await vs_image(g, pairs[0][0], pairs[0][1], f"✊ الجولة {rnd}")
             v = RoundView({p.id for pr in pairs for p in pr})
             lines = "\n".join(f"• {a.mention} 🆚 {b.mention}" for a, b in pairs)
             if bye and attempt == 1:
@@ -344,6 +347,7 @@ async def g_connect(g):
     pl = await lobby(g, "", 2, 2, 30, prejoin=True)
     if not pl:
         return
+    await vs_image(g, pl[0], pl[1], "🔴🟡 وصل")
     v = C4(pl[0], pl[1])
     m = await g.channel.send(embed=v.emb(), view=v)
     g.views.append((v, m))
@@ -1000,7 +1004,7 @@ async def g_hide(g):
 
 
 # ================================================================ تصويت
-VOTE_GAMES = ["روليت", "مافيا", "لغم", "هايد", "حجره", "كراسي", "وصل"]
+VOTE_GAMES = ["روليت", "مافيا", "لغم", "بومب", "هايد", "حجره", "كراسي", "وصل"]
 
 
 @game("تصويت", "vote", "🗳️ تصويت", "group", 60)
