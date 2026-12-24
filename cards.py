@@ -1,4 +1,4 @@
-"""Norv Store — بطاقات الصور (القوالب الجاهزة داخل templates/ بخلفية شفافة).
+"""Temm Leo Store — بطاقات الصور (القوالب الجاهزة داخل templates/ بخلفية شفافة).
 لا تحتاج discord، فقط Pillow."""
 import io
 import os
@@ -8,10 +8,10 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont, features
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 TPL_DIR = os.path.join(DIR, "templates")
-BG_PATH = os.path.join(DIR, "norv_bg.png")
+BG_PATH = os.path.join(DIR, "temmleo_bg.png")
 FONT_PATH = os.path.join(DIR, "fonts", "DejaVuSans-Bold.ttf")
 
-# ---------------------------------------------------------------- ألوان Norv (مأخوذة من صور الهوية: بني دافئ + بيج)
+# ---------------------------------------------------------------- ألوان Temm Leo (مأخوذة من صور الهوية: بني دافئ + بيج)
 ICE = (222, 210, 192)
 SKY = (204, 190, 170)
 PERI = (176, 160, 140)
@@ -24,7 +24,7 @@ HAT = (201, 140, 90)
 GOLD = (255, 214, 102)
 WHITE = (255, 255, 255)
 EMBED_COLOR = 0x9C8A73
-BRAND = "Norv Store"
+BRAND = "Temm Leo Store"
 
 # ---------------------------------------------------------------- النص العربي
 RAQM = features.check("raqm")
@@ -81,7 +81,7 @@ def dusk(img, bright=0.66, tint=0.18):
 
 
 def bg_crop(w, h, bright=0.66, tint=0.18, rnd=None, fixed=None):
-    """قص من خلفية Norv بنسبة الصورة المطلوبة. fixed=(x,y,scale) يثبّت القص"""
+    """قص من خلفية Temm Leo بنسبة الصورة المطلوبة. fixed=(x,y,scale) يثبّت القص"""
     src = _bg_src()
     sw, sh = src.size
     r = rnd or random

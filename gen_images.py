@@ -1,10 +1,10 @@
-"""Norv Store — يولّد كل الصور من القوالب (تشغيله اختياري، الصور جاهزة داخل المشروع).
+"""Temm Leo Store — يولّد كل الصور من القوالب (تشغيله اختياري، الصور جاهزة داخل المشروع).
 
   python gen_images.py
 
 يسوي:
-  1) templates/*.png      : القوالب (templates_src/) بعد تحويل ألوانها لألوان Norv (بني/بيج)
-  2) images/<slug>.png    : صور اللوبي (قالب البداية فوق خلفية Norv الشتوية)
+  1) templates/*.png      : القوالب (templates_src/) بعد تحويل ألوانها لألوان Temm Leo (بني/بيج)
+  2) images/<slug>.png    : صور اللوبي (قالب البداية فوق خلفية Temm Leo الشتوية)
   3) images/shop/*.png    : صور متجر الإقصاء بنفس الألوان
   4) games_preview.png    : معاينة كل الصور
 
@@ -47,7 +47,7 @@ LUTS = [_lut(i) for i in range(3)]
 
 
 def recolor(img, boost=1.5):
-    """يحوّل رمادي/أسود القالب لتدرج بني Norv، ويقوّي شفافية اللوحات الداكنة شوي"""
+    """يحوّل رمادي/أسود القالب لتدرج بني Temm Leo، ويقوّي شفافية اللوحات الداكنة شوي"""
     img = img.convert("RGBA")
     a = img.split()[3]
     L = img.convert("RGB").convert("L")
@@ -172,7 +172,7 @@ SHOP = [("boom", "الانفجار", boom), ("bomb", "القنبلة", bomb), ("
 def build_shop():
     for j, (slug, title, fn) in enumerate(SHOP):
         W, H = 600, 340
-        img = bg_crop(W, H, 1.0, 0.0, rnd=random.Random(100 + j)).convert("RGBA")
+        img = cards.canvas((W, H))
         cv = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(cv)
         fn(d, W // 2, int(H * 0.40))
@@ -181,10 +181,9 @@ def build_shop():
         img.alpha_composite(sh, (6, 8))
         img.alpha_composite(cv)
         d = ImageDraw.Draw(img)
-        d.rectangle((0, H - 10, W, H), fill=PERI)
         cards.shadow_text(d, (W // 2, int(H * 0.86)), ar(title), font(52), off=2)
-        d.text((W - 16, H - 24), "NORV STORE", font=font(16), fill=ICE, anchor="rb")
-        img.convert("RGB").save(os.path.join(OUT, "shop", slug + ".png"), optimize=True)
+        d.text((W - 16, H - 24), "TEMM LEO STORE", font=font(16), fill=ICE, anchor="rb")
+        img.save(os.path.join(OUT, "shop", slug + ".png"), optimize=True)
     return len(SHOP)
 
 

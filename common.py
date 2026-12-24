@@ -15,10 +15,10 @@ from cards import ar, font, to_buf, circle_avatar, stats_card, EMBED_COLOR
 DIR = os.path.dirname(os.path.abspath(__file__))
 IMG_DIR = os.path.join(DIR, "images")
 CUSTOM_DIR = os.path.join(IMG_DIR, "custom")
-BANNER = os.path.join(DIR, "norv_banner.png")
+BANNER = os.path.join(DIR, "temmleo_banner.png")
 DATA = os.path.join(DIR, "data.json")
-COLOR = EMBED_COLOR  # لون Norv (بني/بيج من الهوية)
-BRAND = "Norv Store"
+COLOR = EMBED_COLOR  # لون Temm Leo (بني/بيج من الهوية)
+BRAND = "Temm Leo Store"
 os.makedirs(CUSTOM_DIR, exist_ok=True)
 
 # "guild" = لعبة وحدة لكل السيرفر ، "channel" = لعبة وحدة لكل روم
@@ -243,7 +243,7 @@ async def scoreboard(g, scores):
     try:
         mem = await get_member(g, top[0][0])
         av = await avatar_bytes(mem)
-        buf = await asyncio.to_thread(cards.win_card, av, mem.display_name if mem else "Norv")
+        buf = await asyncio.to_thread(cards.win_card, av, mem.display_name if mem else "Temm Leo")
         card = discord.File(buf, "winner.png")
     except Exception:
         pass
@@ -252,7 +252,7 @@ async def scoreboard(g, scores):
 
 
 async def win_image(g, winners):
-    """بطاقة الفوز من قوالب Norv (فائز واحد = single-win ، أكثر = multi-win)"""
+    """بطاقة الفوز من قوالب Temm Leo (فائز واحد = single-win ، أكثر = multi-win)"""
     try:
         avs = [await avatar_bytes(w) for w in winners]
         if len(winners) == 1:

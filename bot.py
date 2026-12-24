@@ -24,11 +24,11 @@ STATES = {"online": discord.Status.online, "idle": discord.Status.idle,
           "dnd": discord.Status.dnd, "invisible": discord.Status.invisible}
 
 
-TWITCH_URL = os.environ.get("TWITCH_URL", "https://www.twitch.tv/norvstore")  # رابط قناة التويتش (لازم twitch.tv أو youtube عشان تطلع حالة البث البنفسجية)
+TWITCH_URL = os.environ.get("TWITCH_URL", "https://www.twitch.tv/temmleostore")  # رابط قناة التويتش (لازم twitch.tv أو youtube عشان تطلع حالة البث البنفسجية)
 
 
 async def apply_status():
-    s = DB.d.get("status", {"text": "Norv Store 🎮", "state": "online", "activity": "streaming"})
+    s = DB.d.get("status", {"text": "Temm Leo Store 🎮", "state": "online", "activity": "streaming"})
     AT = discord.ActivityType
     kinds = {
         "streaming": discord.Streaming(name=s["text"], url=s.get("url") or TWITCH_URL),

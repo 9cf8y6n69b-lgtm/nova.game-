@@ -1,10 +1,10 @@
-# Norv Store 🎮❄️
+# Temm Leo Store 🎮❄️
 
-بوت ألعاب ديسكورد بهوية **Norv Store** (بني/بيج من صور الهوية) وصور الألعاب كلها من القوالب **بخلفية شفافة**.
+بوت ألعاب ديسكورد بهوية **Temm Leo Store** (بني/بيج من صور الهوية) وصور الألعاب كلها من القوالب **بخلفية شفافة**.
 
 ## التشغيل
 - `pip install -r requirements.txt` ثم `python bot.py`
-- متغيرات البيئة: `DISCORD_TOKEN` (مطلوب) ، `DASH_PASSWORD` (لوحة التحكم) ، `TWITCH_URL` (رابط قناتك لحالة البث، الافتراضي https://www.twitch.tv/norvstore)
+- متغيرات البيئة: `DISCORD_TOKEN` (مطلوب) ، `DASH_PASSWORD` (لوحة التحكم) ، `TWITCH_URL` (رابط قناتك لحالة البث، الافتراضي https://www.twitch.tv/temmleostore)
 - في Developer Portal فعّل **Message Content Intent**
 - الصلاحيات: Send Messages, Embed Links, Attach Files, Add Reactions, Read Message History (+ scope `applications.commands`)
 
@@ -25,10 +25,10 @@
 أو من الملف `data_bomb.py`.
 
 ## الصور والقوالب
-- `templates_src/` القوالب الأصلية ، `templates/` نفسها بعد تلوينها بألوان Norv.
+- `templates_src/` القوالب الأصلية ، `templates/` نفسها بعد تلوينها بألوان Temm Leo.
 - صور اللوبي في `images/` (قالب البداية فقط، بدون خلفية).
 - بطاقات تتولد وقت اللعب: سؤال الألعاب الفردية (mini)، سؤال البومب، VS، الفوز (فرد/مجموعة)، توب 5.
-- لإعادة توليد كل شي: `python gen_images.py` (وبعد تغيير `norv_banner.png`: `python gen_images.py --rebuild-bg`).
+- لإعادة توليد كل شي: `python gen_images.py` (وبعد تغيير `temmleo_banner.png`: `python gen_images.py --rebuild-bg`).
 - قوالب جاهزة لألعاب قادمة (سكات، نرد، خمن، أزرار، عكسي، روليتز) في `images/extra`.
 
 ## أوامر الإدارة (سلاش)

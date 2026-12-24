@@ -92,14 +92,14 @@ def layout(body, request=None):
     nav = ('<a href="/dashboard">🏠 الرئيسية</a><a href="/dashboard/settings">⚙️ الإعدادات</a>'
            '<a href="/dashboard/games">🎮 الألعاب والصور</a><a href="/dashboard/questions">❓ الأسئلة</a><a href="/logout">🚪 خروج</a>')
     return web.Response(text=f"""<!doctype html><html lang="ar"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Norv Store Dashboard</title><style>{CSS}</style></head>
-<body><div class="wrap"><h1>🎮 لوحة تحكم Norv Store</h1><nav>{nav}</nav>{f'<div class="ok">✅ {msg}</div>' if msg else ''}{body}</div></body></html>""",
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Temm Leo Store Dashboard</title><style>{CSS}</style></head>
+<body><div class="wrap"><h1>🎮 لوحة تحكم Temm Leo Store</h1><nav>{nav}</nav>{f'<div class="ok">✅ {msg}</div>' if msg else ''}{body}</div></body></html>""",
                         content_type="text/html")
 
 
 # ------------------------------------------------------------------ login
 async def index(request):
-    return web.Response(text="Norv Store bot is running ✅")
+    return web.Response(text="Temm Leo Store bot is running ✅")
 
 
 async def login_page(request):
