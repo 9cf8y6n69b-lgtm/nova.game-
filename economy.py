@@ -11,7 +11,7 @@ def daily_left(u):
 def daily_text(u):
     left = daily_left(u)
     if left <= 0:
-        return "متاح الآن ✅"
+        return "متاح الآن [[check]]"
     h, m = left // 3600, (left % 3600) // 60
     return f"بعد {h} ساعة و{m} دقيقة" if h else f"بعد {m} دقيقة"
 
@@ -31,7 +31,7 @@ async def cmd_top(ctx):
     users = DB.guild(ctx.guild.id).get("users", {})
     top = sorted(((int(uid), u) for uid, u in users.items() if u.get("points", 0) > 0), key=lambda x: -x[1]["points"])[:5]
     if not top:
-        return await ctx.send(content="ما فيه نقاط للحين 🙂")
+        return await ctx.send(content="ما فيه نقاط للحين [[person]]")
     members = [ctx.guild.get_member(uid) for uid, _ in top]
     avs = await asyncio.gather(*[avatar_bytes(m, 64) if m else asyncio.sleep(0, None) for m in members])
     rows = [(k + 1, (m.display_name if m else u.get("name") or str(uid)), u["points"], u.get("best"), av)
@@ -45,7 +45,7 @@ async def cmd_coins(ctx):
     u = DB.user(ctx.guild.id, ctx.author.id)
     names = {k: n for k, n, _ in SHOP_IMGS}
     eq = names.get(u["equip"], "بدون")
-    txt = (f"{ctx.author.mention}\n🪙 **العملات:** {u['coins']}\n**اليومي:** {daily_text(u)}\n"
+    txt = (f"{ctx.author.mention}\n[[coin]] **العملات:** {u['coins']}\n**اليومي:** {daily_text(u)}\n"
            f"**الصور:** {len(u['imgs'])}/{MAX_IMGS} ({eq})\n**الخصائص:** {len(u['props'])} | **النقاط:** {u['points']}\n"
            f"**الروليت:** {u['rwin']} فوز • {u['rout']} إقصاء")
     await ctx.send(content=txt, allowed_mentions=NOMENTION)
@@ -54,12 +54,12 @@ async def cmd_coins(ctx):
 def claim_daily(gid, uid):
     u = DB.user(gid, uid)
     if daily_left(u) > 0:
-        return False, f"⏰ المكافأة اليومية {daily_text(u)}"
+        return False, f"[[clock]] المكافأة اليومية {daily_text(u)}"
     amount = int(DB.settings["daily"])
     u["coins"] += amount
     u["daily"] = time.time()
     DB.save()
-    return True, f"🎁 استلمت **{amount}** عملات! رصيدك: **{u['coins']}** 🪙"
+    return True, f"[[gift]] استلمت **{amount}** عملات! رصيدك: **{u['coins']}** [[coin]]"
 
 
 async def cmd_daily(ctx):
@@ -80,7 +80,7 @@ async def _move(ctx, member, amount, field, label, unit):
     other[field] += amount
     other["name"] = member.display_name
     DB.save()
-    await ctx.send(content=f"✅ {ctx.author.mention} {label} {member.mention} **{amount}** {unit}", allowed_mentions=NOMENTION)
+    await ctx.send(content=f"[[check]] {ctx.author.mention} {label} {member.mention} **{amount}** {unit}", allowed_mentions=NOMENTION)
 
 
 async def cmd_transfer(ctx, member, amount):
@@ -103,22 +103,22 @@ class ShopView(discord.ui.View):
 
     async def interaction_check(self, i: discord.Interaction):
         if i.user.id != self.owner.id:
-            await i.response.send_message("هذا مو متجرك — اكتب `متجر` لفتح متجرك 🛒", ephemeral=True)
+            await i.response.send_message("هذا مو متجرك — اكتب `متجر` لفتح متجرك [[cart]]", ephemeral=True)
             return False
         return True
 
     # ---- embeds
     def embed(self, note=""):
         u = self.u()
-        bal = f"• رصيدك الحالي: 🪙 `{u['coins']}`"
+        bal = f"• رصيدك الحالي: [[coin]] `{u['coins']}`"
         if self.mode == "props":
-            lines = "\n".join(f"• {e} **{n}** (🪙 {p}) — {d}{' ✅' if k in u['props'] else ''}" for k, (n, p, e, d) in PROPS.items())
+            lines = "\n".join(f"• {e} **{n}** ([[coin]] {p}) — {d}{' [[check]]' if k in u['props'] else ''}" for k, (n, p, e, d) in PROPS.items())
             body = f"## متجر خصائص الروليت\n> خصائص دائمة تستخدمها في جولات الروليت.\n\n{bal}\n\n## قائمة الخصائص المتاحة:\n{lines}"
         elif self.mode == "ups":
-            lines = "\n".join(f"• {e} **{n}** (🪙 {p}) — {d}{' ✅' if k in u['ups'] else ''}" for k, (n, p, e, d) in UPS.items())
+            lines = "\n".join(f"• {e} **{n}** ([[coin]] {p}) — {d}{' [[check]]' if k in u['ups'] else ''}" for k, (n, p, e, d) in UPS.items())
             body = f"## متجر التطويرات\n> تطويرات تقوي خصائصك أو تعطيك درع حماية تلقائي في الروليت.\n\n{bal}\n\n## قائمة التطويرات المتاحة:\n{lines}"
         elif self.mode == "imgs":
-            lines = "\n".join(f"• 🖼️ **{n}** (🪙 {p}){' ✅' if k in u['imgs'] else ''}" for k, n, p in SHOP_IMGS)
+            lines = "\n".join(f"• [[image]] **{n}** ([[coin]] {p}){' [[check]]' if k in u['imgs'] else ''}" for k, n, p in SHOP_IMGS)
             body = f"## متجر الصور\n> صور إقصاء تظهر لما تطلّع لاعب في الروليت.\n\n{bal}\n\n## الصور المتاحة:\n{lines}"
         else:
             props = "، ".join(PROPS[k][0] for k in u["props"]) or "لا توجد"
@@ -126,7 +126,7 @@ class ShopView(discord.ui.View):
             names = {k: n for k, n, _ in SHOP_IMGS}
             imgs = "، ".join(names[k] for k in u["imgs"] if k in names) or "ما عندك صور للحين، تصفحها من متجر الصور."
             eq = names.get(u["equip"], "لا توجد صورة مفعلة")
-            body = (f"## حقيبتي\n• رصيدك من العملات: 🪙 `{u['coins']}`\n• نقاط التصنيف: `{u['points']}`\n"
+            body = (f"## حقيبتي\n• رصيدك من العملات: [[coin]] `{u['coins']}`\n• نقاط التصنيف: `{u['points']}`\n"
                     f"• المكافأة اليومية: {daily_text(u)}\n• صورة الإقصاء المفعلة: {eq}\n"
                     f"• إحصائيات الروليت: `{u['rwin']}` فوز • `{u['rout']}` إقصاء\n"
                     f"• الخصائص المملوكة ({len(u['props'])}/{MAX_PROPS}): {props}\n• التطويرات المفعلة: {ups}\n\n"
@@ -145,7 +145,7 @@ class ShopView(discord.ui.View):
                 items = [(k, n, p, e, d) for k, (n, p, e, d) in UPS.items() if k not in u["ups"]]
                 ph = "اختر تطويراً للشراء والتفعيل..."
             else:
-                items = [(k, n, p, "🖼️", "") for k, n, p in SHOP_IMGS if k not in u["imgs"]]
+                items = [(k, n, p, "[[image]]", "") for k, n, p in SHOP_IMGS if k not in u["imgs"]]
                 ph = "اختر صورة للشراء..."
             if items:
                 sel = discord.ui.Select(placeholder=ph, options=[
@@ -160,8 +160,8 @@ class ShopView(discord.ui.View):
                 self.add_item(sel)
         else:
             names = {k: n for k, n, _ in SHOP_IMGS}
-            opts = [discord.SelectOption(label="بدون صورة", value="none", emoji="❌")] + [
-                discord.SelectOption(label=names[k], value=k, emoji="🖼️") for k in u["imgs"] if k in names]
+            opts = [discord.SelectOption(label="بدون صورة", value="none", emoji="[[x]]")] + [
+                discord.SelectOption(label=names[k], value=k, emoji="[[image]]") for k in u["imgs"] if k in names]
             sel = discord.ui.Select(placeholder="اختر صورة الإقصاء المفعلة...", options=opts[:25])
 
             async def equip_cb(i: discord.Interaction, sel=sel):
@@ -169,12 +169,12 @@ class ShopView(discord.ui.View):
                 self.u()["equip"] = None if v == "none" else v
                 DB.save()
                 self.rebuild()
-                await i.response.edit_message(embed=self.embed("✅ تم تغيير الصورة المفعلة"), view=self)
+                await i.response.edit_message(embed=self.embed("[[check]] تم تغيير الصورة المفعلة"), view=self)
 
             sel.callback = equip_cb
             self.add_item(sel)
             if daily_left(u) <= 0:
-                b = discord.ui.Button(label=f"استلام المكافأة (+{DB.settings['daily']})", emoji="⭐", style=discord.ButtonStyle.success)
+                b = discord.ui.Button(label=f"استلام المكافأة (+{DB.settings['daily']})", emoji="[[star]]", style=discord.ButtonStyle.success)
 
                 async def daily_cb(i: discord.Interaction):
                     ok, msg = claim_daily(self.owner.guild.id, self.owner.id)
@@ -183,8 +183,8 @@ class ShopView(discord.ui.View):
 
                 b.callback = daily_cb
                 self.add_item(b)
-        for mode, label, emoji in (("imgs", "متجر الصور", "🏬"), ("props", "متجر الخصائص", "⚔️"),
-                                   ("ups", "التطويرات", "🛡️"), ("bag", f"حقيبتي ({len(u['props']) + len(u['ups']) + len(u['imgs'])})", "👜")):
+        for mode, label, emoji in (("imgs", "متجر الصور", "[[gallery]]"), ("props", "متجر الخصائص", "[[swords]]"),
+                                   ("ups", "التطويرات", "[[shield]]"), ("bag", f"حقيبتي ({len(u['props']) + len(u['ups']) + len(u['imgs'])})", "[[bag]]")):
             if mode == self.mode:
                 continue
             b = discord.ui.Button(label=label, emoji=emoji, style=discord.ButtonStyle.secondary)
@@ -213,11 +213,11 @@ class ShopView(discord.ui.View):
         if len(owned) >= limit:
             return "وصلت للحد الأقصى."
         if u["coins"] < price:
-            return f"❌ رصيدك ما يكفي لشراء **{name}** (يلزم {price} 🪙)"
+            return f"[[x]] رصيدك ما يكفي لشراء **{name}** (يلزم {price} [[coin]])"
         u["coins"] -= price
         owned.append(key)
         DB.save()
-        return f"✅ اشتريت **{name}** بـ {price} 🪙"
+        return f"[[check]] اشتريت **{name}** بـ {price} [[coin]]"
 
 
 async def cmd_shop(ctx, mode="props"):
@@ -271,15 +271,15 @@ class EventView(discord.ui.View):
 
     def embed(self):
         return discord.Embed(
-            title="🎮 إنشاء ايفنت ألعاب", color=COLOR,
+            title="[[game]] إنشاء ايفنت ألعاب", color=COLOR,
             description=(f"يرجى اختيار اللعبة التي تريد تشغيلها ايفنت\nالحد الأدنى للنقاط **5** نقاط\n\n"
-                         f"🕹️ اللعبة: **{self.game or 'لم تُحدد'}**\n⭐ نقاط الفائز: **{self.points}**"))
+                         f"[[joystick]] اللعبة: **{self.game or 'لم تُحدد'}**\n[[star]] نقاط الفائز: **{self.points}**"))
 
-    @discord.ui.button(label="تحديد النقاط", emoji="⭐", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="تحديد النقاط", emoji="[[star]]", style=discord.ButtonStyle.secondary)
     async def set_points(self, i: discord.Interaction, b: discord.ui.Button):
         await i.response.send_modal(PointsModal(self))
 
-    @discord.ui.button(label="بدء الفعالية", emoji="🚀", style=discord.ButtonStyle.success)
+    @discord.ui.button(label="بدء الفعالية", emoji="[[rocket]]", style=discord.ButtonStyle.success)
     async def start(self, i: discord.Interaction, b: discord.ui.Button):
         if not self.game:
             return await i.response.send_message("اختر اللعبة أولاً", ephemeral=True)
@@ -290,13 +290,13 @@ class EventView(discord.ui.View):
             c.disabled = True
         self.stop()
         await i.response.edit_message(embed=discord.Embed(
-            title="🎉 بدأت الفعالية", color=COLOR,
-            description=f"🕹️ **{self.game}** — الفائز يحصل على **{self.points}** نقطة"), view=self)
+            title="[[party]] بدأت الفعالية", color=COLOR,
+            description=f"[[joystick]] **{self.game}** — الفائز يحصل على **{self.points}** نقطة"), view=self)
 
 
 async def cmd_event(ctx):
     if not can_start(ctx.author):
-        return await ctx.send(content="ما عندك صلاحية تسوي ايفنت 🚫")
+        return await ctx.send(content="ما عندك صلاحية تسوي ايفنت [[ban]]")
     v = EventView(ctx.author, ctx.channel)
     await ctx.send(embed=v.embed(), view=v)
 

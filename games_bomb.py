@@ -1,6 +1,7 @@
-"""💣 بومب — القنبلة تنعطى للاعب عشوائي مع سؤال.
+"""[[bomb]] بومب — القنبلة تنعطى للاعب عشوائي مع سؤال.
 جاوب صح قبل ما ينتهي الوقت (10 ثواني افتراضياً) → القنبلة تروح للاعب ثاني.
 جاوب غلط أو خلص الوقت → تنفجر وتطلع من اللعبة. آخر لاعب يبقى يفوز."""
+import icons
 from common import *
 from data_ar import WORDS as _W, PLURALS as _P, OPPOSITES as _O, CAPITALS as _CA, COMPANIES as _CO
 from data_bomb import BOMB_QA, FALLBACK_PAIRS
@@ -139,7 +140,7 @@ async def wait_holder(g, holder, chk, timeout):
 
 async def send_q(g, holder, cap, text, end, left_n):
     q = text if cap else f"اكتب كلمة تبدأ بالحرف الأول وتنتهي بالثاني:  {text}"
-    e = mk("💣 القنبلة معك!", f"{holder.mention} جاوب قبل لا تنفجر ⏳ <t:{end}:R>\n\n**{q}**\n\n👥 المتبقين: {left_n}")
+    e = mk("[[bomb]] القنبلة معك!", f"{holder.mention} جاوب قبل لا تنفجر [[timer]] <t:{end}:R>\n\n**{q}**\n\n[[users]] المتبقين: {left_n}")
     kw = {}
     try:
         buf = await asyncio.to_thread(cards.bomb_card, text, cap)
@@ -150,7 +151,7 @@ async def send_q(g, holder, cap, text, end, left_n):
     await g.channel.send(content=holder.mention, embed=e, allowed_mentions=discord.AllowedMentions(users=[holder]), **kw)
 
 
-@game("بومب", "bomb", "💣 بومب", "group", 10)
+@game("بومب", "bomb", "[[bomb]] بومب", "group", 10)
 async def g_bomb(g):
     pl = await lobby(g, "", 2, 20, 30)
     if not pl:
@@ -159,7 +160,7 @@ async def g_bomb(g):
     random.shuffle(alive)
     seen, rnd = set(), 1
     T = g.T()
-    await say(g, "💣 بدأ بومب!", f"القنبلة تنتقل بين اللاعبين، عندك **{T} ثواني** لكل سؤال.\nجاوب صح تنتقل، جاوب غلط أو تأخرت تنفجر 💥")
+    await say(g, "[[bomb]] بدأ بومب!", f"القنبلة تنتقل بين اللاعبين، عندك **{T} ثواني** لكل سؤال.\nجاوب صح تنتقل، جاوب غلط أو تأخرت تنفجر [[boom]]")
     await asyncio.sleep(2)
     while len(alive) > 1:
         holder = random.choice(alive)
@@ -170,21 +171,21 @@ async def g_bomb(g):
             res, msg = await wait_holder(g, holder, chk, T)
             if res == "ok":
                 try:
-                    await msg.add_reaction("✅")
+                    await msg.add_reaction(icons.reaction("check"))
                 except discord.HTTPException:
                     pass
                 nxt = random.choice([p for p in alive if p != holder])
-                await say(g, "✅ إجابة صحيحة", f"{holder.mention} نجا! القنبلة انتقلت إلى {nxt.mention} 🔥")
+                await say(g, "[[check]] إجابة صحيحة", f"{holder.mention} نجا! القنبلة انتقلت إلى {nxt.mention} [[fire]]")
                 holder = nxt
                 await asyncio.sleep(1.5)
                 continue
-            why = "جاوب غلط ❌" if res == "wrong" else "انتهى الوقت ⏰"
+            why = "جاوب غلط [[x]]" if res == "wrong" else "انتهى الوقت [[clock]]"
             break
         alive.remove(holder)
         file = None
         if os.path.exists(BOOM_IMG):
             file = discord.File(BOOM_IMG, "boom.png")
-        await say(g, "💥 بووم!", f"انفجرت القنبلة في {holder.mention} — {why}\n✔️ الجواب: **{reveal}**\n👥 المتبقين: {len(alive)}", file=file)
+        await say(g, "[[boom]] بووم!", f"انفجرت القنبلة في {holder.mention} — {why}\n[[tick]] الجواب: **{reveal}**\n[[users]] المتبقين: {len(alive)}", file=file)
         rnd += 1
         await asyncio.sleep(2.5)
     await finish(g, [alive[0]], 1, 3)

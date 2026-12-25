@@ -168,7 +168,7 @@ class BotUser:
     """لاعب وهمي = البوت نفسه (اكس / حجره)"""
     id = -1
     display_name = "البوت"
-    mention = "🤖 البوت"
+    mention = "[[bot]] البوت"
 
     def __eq__(self, o):
         return isinstance(o, BotUser)
@@ -234,11 +234,11 @@ async def close(m, v):
 async def scoreboard(g, scores):
     """يعرض النتائج ويرجع id الفائز"""
     if not scores:
-        await say(g, "🏁 انتهت اللعبة", "ما أحد جاوب 😅")
+        await say(g, "[[flag]] انتهت اللعبة", "ما أحد جاوب ")
         return None
     top = sorted(scores.items(), key=lambda x: -x[1])
-    medals = ["🥇", "🥈", "🥉"]
-    txt = "\n".join(f"{medals[i] if i < 3 else '▫️'} <@{u}> — {s}" for i, (u, s) in enumerate(top))
+    medals = ["[[rank1]]", "[[rank2]]", "[[rank3]]"]
+    txt = "\n".join(f"{medals[i] if i < 3 else '•'} <@{u}> — {s}" for i, (u, s) in enumerate(top))
     card = None
     try:
         mem = await get_member(g, top[0][0])
@@ -247,7 +247,7 @@ async def scoreboard(g, scores):
         card = discord.File(buf, "winner.png")
     except Exception:
         pass
-    await say(g, "🏁 النتائج", f"👑 الفائز: <@{top[0][0]}>\n\n{txt}", file=card)
+    await say(g, "[[flag]] النتائج", f"[[crown]] الفائز: <@{top[0][0]}>\n\n{txt}", file=card)
     return top[0][0]
 
 
@@ -275,23 +275,23 @@ async def finish(g, winners, points=1, coins=3, card=True):
         u["name"] = w.display_name
         if g.event_points:
             u["points"] += g.event_points
-            lines.append(f"{w.mention}: +{g.event_points} نقطة 🎁")
+            lines.append(f"{w.mention}: +{g.event_points} نقطة [[gift]]")
         else:
             u["points"] += points
             u["coins"] += coins
             lines.append(f"{w.mention}: +{points} نقطة و +{coins} عملة")
     DB.save()
     file = await win_image(g, winners) if card else None
-    await say(g, "🎁 الجوائز", "\n".join(lines), file=file)
+    await say(g, "[[gift]] الجوائز", "\n".join(lines), file=file)
 
 
-async def vs_image(g, p1, p2, title="🆚 المواجهة", desc=""):
+async def vs_image(g, p1, p2, title="[[vs]] المواجهة", desc=""):
     """يرسل صورة VS (قالب vs) بأفاتار اللاعبين"""
     try:
         a1 = await avatar_bytes(p1) if getattr(p1, "id", -1) > 0 else None
         a2 = await avatar_bytes(p2) if getattr(p2, "id", -1) > 0 else None
         buf = await asyncio.to_thread(cards.vs_card, a1, a2)
-        await say(g, title, desc or f"{p1.mention}  🆚  {p2.mention}", file=discord.File(buf, "vs.png"))
+        await say(g, title, desc or f"{p1.mention}  [[vs]]  {p2.mention}", file=discord.File(buf, "vs.png"))
     except Exception:
         traceback.print_exc()
 
@@ -321,9 +321,9 @@ HOOKS = {}  # تسجّلها economy: shop / bag
 
 EXPLAIN = {
     "roulette": ("**طريقة اللعب:**\n1- شارك في اللعبة بالضغط على زر الدخول\n2- في كل جولة تدور العجلة وتقف على لاعب عشوائي\n"
-                 "3- اللاعب اللي وقفت عليه العجلة يختار من يبي يطلّعه\n4- أي لاعب يقدر يستخدم خصائصه من زر ⚡ (اشتريها من المتجر)\n"
+                 "3- اللاعب اللي وقفت عليه العجلة يختار من يبي يطلّعه\n4- أي لاعب يقدر يستخدم خصائصه من زر [[bolt]] (اشتريها من المتجر)\n"
                  "5- اللي ما يتفاعل ينطرد\n6- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
-    "mafia": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول (4 لاعبين على الأقل)\n2- توزّع الأدوار سراً: 🔪 مافيا (حد أقصى 5) • 💊 طبيب • 🕵️ محقق • 🙂 مواطنين\n"
+    "mafia": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول (4 لاعبين على الأقل)\n2- توزّع الأدوار سراً: [[knife]] مافيا (حد أقصى 5) • [[pill]] طبيب • [[detective]] محقق • [[person]] مواطنين\n"
               "3- بالليل: المافيا تختار من تقتل، الطبيب يحمي لاعب (وممكن يحمي نفسه مرة وحدة)، والمحقق يكشف لاعب\n"
               "4- بالنهار: نقاش ثم تصويت على من تشكون فيه\n5- تفوز المافيا إذا تساوى عددها مع الباقين، ويفوز المواطنين إذا انطردت المافيا كلها"),
     "mine": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول\n2- البوت يخفي لغم في مكان من الأزرار\n3- كل لاعب يضغط على زر في دوره\n"
@@ -331,14 +331,14 @@ EXPLAIN = {
     "chairs": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول\n2- البوت يحط كراسي أقل من عدد اللاعبين بواحد\n3- لما تقف الموسيقى اضغط على كرسي بأسرع وقت\n"
                "4- اللي ما يلحق كرسي يطلع\n5- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
     "rps": ("**طريقة اللعب:**\n1- شارك في اللعبة بالضغط على زر الدخول\n2- سيتم اختيار لاعبين عشوائياً في كل جولة\n"
-            "3- كل لاعب يختار: حجر 🪨 أو ورق 📄 أو مقص ✂️\n4- قوانين الفوز:\n• الحجر يكسر المقص\n• المقص يقطع الورق\n• الورق يغطي الحجر\n"
+            "3- كل لاعب يختار: حجر [[rock]] أو ورق [[paper]] أو مقص [[scissors]]\n4- قوانين الفوز:\n• الحجر يكسر المقص\n• المقص يقطع الورق\n• الورق يغطي الحجر\n"
             "5- الفائز يتقدم للجولة التالية\n6- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
-    "hide": ("**طريقة لعب الاختباء:**\n\n🎯 **الهدف:** كن آخر لاعب متبقي!\n\n⚡ **القواعد:**\n• كل لاعب يختار مكان اختباء من الأزرار المتاحة\n"
+    "hide": ("**طريقة لعب الاختباء:**\n\n[[target]] **الهدف:** كن آخر لاعب متبقي!\n\n[[bolt]] **القواعد:**\n• كل لاعب يختار مكان اختباء من الأزرار المتاحة\n"
              "• البوت يختار لاعب عشوائي ليكون **الباحث**\n• الباحث لديه **3 محاولات** فقط للعثور على الآخرين\n• كل محاولة تكشف عن مكان واحد فقط\n"
-             "• إذا وجد لاعب، يخرج من اللعبة\n• إذا لم يجد أحد، ينتقل للجولة التالية\n\n🔄 **الجولات:**\n• بعد كل جولة، يغير الجميع أماكنهم\n"
-             "• يتم اختيار باحث جديد\n• تستمر حتى يبقى لاعب واحد\n\n🏆 **الفوز:** آخر لاعب متبقي يفوز!"),
+             "• إذا وجد لاعب، يخرج من اللعبة\n• إذا لم يجد أحد، ينتقل للجولة التالية\n\n[[refresh]] **الجولات:**\n• بعد كل جولة، يغير الجميع أماكنهم\n"
+             "• يتم اختيار باحث جديد\n• تستمر حتى يبقى لاعب واحد\n\n[[trophy]] **الفوز:** آخر لاعب متبقي يفوز!"),
     "bomb": ("**طريقة اللعب:**\n1- شارك بالضغط على زر الدخول\n2- القنبلة تنعطى للاعب عشوائي مع سؤال\n3- جاوب صح خلال الوقت (10 ثواني افتراضياً) وتروح القنبلة للاعب ثاني\n"
-             "4- إذا جاوبت غلط أو انتهى الوقت تنفجر القنبلة وتطلع من اللعبة 💥\n5- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
+             "4- إذا جاوبت غلط أو انتهى الوقت تنفجر القنبلة وتطلع من اللعبة [[boom]]\n5- آخر لاعب يبقى هو الفائز ويحصل على نقطة"),
     "connect": ("**طريقة اللعب:**\n1- لاعبين اثنين\n2- كل لاعب يختار عمود ليسقط فيه قرصه\n3- أول من يجمع 4 أقراص متتالية (أفقي أو عمودي أو قطري) يفوز"),
 }
 
@@ -355,13 +355,13 @@ class Lobby(discord.ui.View):
             b.callback = cb
             self.add_item(b)
 
-        btn("دخول", "➕", self.join)
-        btn("خروج", "➖", self.leave)
+        btn("دخول", "[[plus]]", self.join)
+        btn("خروج", "[[minus]]", self.leave)
         if g.slug == "roulette":
-            btn("المتجر", "🏪", self.shop)
-            btn("الحقيبة", "👜", self.bag)
+            btn("المتجر", "[[store]]", self.shop)
+            btn("الحقيبة", "[[bag]]", self.bag)
         elif g.slug in EXPLAIN:
-            btn("الشرح", "ℹ️", self.explain)
+            btn("الشرح", "[[info]]", self.explain)
 
     def content(self):
         ping = "@here\n" if DB.settings.get("ping_here", True) else ""
@@ -369,12 +369,12 @@ class Lobby(discord.ui.View):
 
     async def join(self, i: discord.Interaction):
         if i.user in self.players:
-            return await i.response.send_message("انت منضم أصلاً 👍", ephemeral=True)
+            return await i.response.send_message("انت منضم أصلاً ", ephemeral=True)
         if len(self.players) >= self.maxp:
             return await i.response.send_message("اللوبي ممتلئ", ephemeral=True)
         self.players.append(i.user)
         await i.response.edit_message(content=self.content())
-        await i.followup.send("✅ دخلت اللعبة", ephemeral=True)
+        await i.followup.send("[[check]] دخلت اللعبة", ephemeral=True)
         if len(self.players) >= self.maxp:
             self.go.set()
 
@@ -383,7 +383,7 @@ class Lobby(discord.ui.View):
             return await i.response.send_message("انت مو داخل اللعبة", ephemeral=True)
         self.players.remove(i.user)
         await i.response.edit_message(content=self.content())
-        await i.followup.send("🚪 طلعت من اللعبة", ephemeral=True)
+        await i.followup.send("[[exit]] طلعت من اللعبة", ephemeral=True)
 
     async def shop(self, i: discord.Interaction):
         await HOOKS["shop"](i)
@@ -410,7 +410,7 @@ async def lobby(g, title="", minp=2, maxp=20, wait=30, prejoin=False):
     v.stop()
     ok = len(v.players) >= minp
     try:
-        await m.edit(content=("🎮 بدأت اللعبة!" if ok else f"❌ انلغت اللعبة — يلزم {minp} لاعبين على الأقل") + f"\n**({len(v.players)} / {maxp})**", view=v)
+        await m.edit(content=("[[game]] بدأت اللعبة!" if ok else f"[[x]] انلغت اللعبة — يلزم {minp} لاعبين على الأقل") + f"\n**({len(v.players)} / {maxp})**", view=v)
     except discord.HTTPException:
         pass
     return list(v.players) if ok else None
@@ -426,14 +426,14 @@ class OneBtn(discord.ui.View):
 
     async def cb(self, i: discord.Interaction):
         if i.user != self.who:
-            return await i.response.send_message("مو دورك ✋", ephemeral=True)
+            return await i.response.send_message("مو دورك ", ephemeral=True)
         await i.response.defer()
         self.ev.set()
 
 
 async def ask_press(g, text, who, label, emoji, timeout=30):
     v = OneBtn(who, label, emoji)
-    m = await say(g, "🎮", text, view=v)
+    m = await say(g, "[[game]]", text, view=v)
     try:
         await asyncio.wait_for(v.ev.wait(), timeout)
         ok = True
@@ -468,10 +468,10 @@ class Replay(discord.ui.View):
         super().__init__(timeout=90)
         self.name, self.msg = name, None
 
-    @discord.ui.button(label="العب مرة ثانية", emoji="🔁", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label="العب مرة ثانية", emoji="[[repeat]]", style=discord.ButtonStyle.primary)
     async def again(self, i: discord.Interaction, b: discord.ui.Button):
         err = await launch(i.channel, i.user, self.name)
-        await i.response.send_message(err or f"🔁 بدأت **{self.name}** من جديد", ephemeral=bool(err))
+        await i.response.send_message(err or f"[[repeat]] بدأت **{self.name}** من جديد", ephemeral=bool(err))
         if not err:
             self.stop()
             try:
@@ -493,7 +493,7 @@ async def launch(channel, member, name, event_points=0):
     if name not in GAMES:
         return "لعبة غير معروفة."
     if not can_start(member):
-        return "ما عندك الرتبة اللي تشغّل الألعاب 🚫"
+        return "ما عندك الرتبة اللي تشغّل الألعاب [[ban]]"
     k = key(channel)
     if k in ACTIVE:
         cur = ACTIVE[k]
@@ -511,7 +511,7 @@ async def launch(channel, member, name, event_points=0):
         except Exception:
             traceback.print_exc()
             try:
-                await channel.send("⚠️ صار خطأ وتم إيقاف اللعبة.")
+                await channel.send("[[warn]] صار خطأ وتم إيقاف اللعبة.")
             except Exception:
                 pass
         finally:
@@ -535,7 +535,7 @@ async def launch(channel, member, name, event_points=0):
         elif not g.no_replay:
             try:
                 rv = Replay(name)
-                rv.msg = await channel.send("🔁 تبون جولة ثانية؟", view=rv)
+                rv.msg = await channel.send("[[repeat]] تبون جولة ثانية؟", view=rv)
             except Exception:
                 pass
 
@@ -552,7 +552,7 @@ async def stop_game(channel, member):
         return "بس اللي شغّل اللعبة أو الإدارة يقدر يوقفها."
     ACTIVE.pop(key(channel), None)
     g.task.cancel()
-    return f"⛔ تم إيقاف لعبة **{g.name}**"
+    return f"[[stop]] تم إيقاف لعبة **{g.name}**"
 
 
 # ================================================================ command context (نص أو سلاش)

@@ -4,7 +4,7 @@ import io
 import os
 import random
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, features
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 TPL_DIR = os.path.join(DIR, "templates")
@@ -51,7 +51,17 @@ def font(size):
         return ImageFont.load_default()
 
 
+def outline(img, size=5):
+    """حد غامق رفيع حول المحتوى عشان يبان على الثيم الفاتح والغامق"""
+    a = img.split()[3].filter(ImageFilter.MaxFilter(size))
+    under = Image.new("RGBA", img.size, (30, 24, 20, 0))
+    under.putalpha(a)
+    under.alpha_composite(img)
+    return under
+
+
 def to_buf(img, fmt="PNG"):
+    img = outline(img.convert("RGBA"))
     buf = io.BytesIO()
     img.save(buf, fmt, optimize=True)
     buf.seek(0)
@@ -325,13 +335,13 @@ def top5_card(rows, scale=2):
     for (x0, y0, x1, y1), row in zip(TOP_ROWS, rows):
         rank, name, pts, best, avb = row
         cy = (y0 + y1) / 2 * s
-        d.text((60 * s, cy), f"{rank}", font=font(22 * s), fill=DEEP, anchor="mm")
+        d.text((60 * s, cy), f"{rank}", font=font(22 * s), fill=WHITE, anchor="mm")
         av, mask = circle_avatar(avb, 34 * s)
         img.paste(av, (int(86 * s), int(cy - 17 * s)), mask)
         f, txt, _ = fit_text(d, name, 130 * s, 19 * s, 11 * s, 2)
-        d.text((128 * s, cy), txt, font=f, fill=DEEP, anchor="lm")
-        d.text((310 * s, cy), str(pts), font=font(21 * s), fill=DEEP, anchor="mm")
-        d.text((408 * s, cy), (f"{best:.1f}" if best else "—"), font=font(19 * s), fill=DEEP, anchor="mm")
+        d.text((128 * s, cy), txt, font=f, fill=WHITE, anchor="lm")
+        d.text((310 * s, cy), str(pts), font=font(21 * s), fill=WHITE, anchor="mm")
+        d.text((408 * s, cy), (f"{best:.1f}" if best else "—"), font=font(19 * s), fill=WHITE, anchor="mm")
     return to_buf(img)
 
 
@@ -341,7 +351,7 @@ def stats_card(name, avatar_bytes, points, best):
     img = canvas((W, H))
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
-    od.rounded_rectangle((8, 8, W - 8, H - 8), 34, fill=DEEP + (205,), outline=SNOW + (255,), width=4)
+    od.rounded_rectangle((8, 8, W - 8, H - 8), 34, outline=SNOW + (255,), width=4)
     img = Image.alpha_composite(img.convert("RGBA"), ov)
     d = ImageDraw.Draw(img)
     av, mask = circle_avatar(avatar_bytes, 190)

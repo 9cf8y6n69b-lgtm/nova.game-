@@ -1,4 +1,6 @@
-discord.py>=2.4
+discord.py>=2.5
 Pillow>=10
 arabic-reshaper
 python-bidi
+numpy
+numpy

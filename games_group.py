@@ -42,7 +42,7 @@ class Cell(discord.ui.Button):
     async def callback(self, i: discord.Interaction):
         v: "TTT" = self.view
         if i.user != v.p[v.turn]:
-            return await i.response.send_message("مو دورك ✋", ephemeral=True)
+            return await i.response.send_message("مو دورك ", ephemeral=True)
         v.play(self.pos)
         if v.result is None and v.p[v.turn] == BOT:
             v.play(v.bot_pos())
@@ -100,12 +100,12 @@ class TTT(discord.ui.View):
     def emb(self):
         p0, p1 = self.p
         if self.result is None:
-            st = f"دور: {self.p[self.turn].mention} ({'❌' if self.turn == 0 else '⭕'})"
+            st = f"دور: {self.p[self.turn].mention} ({'[[x]]' if self.turn == 0 else '[[o]]'})"
         elif self.result == -1:
-            st = "🤝 تعادل!"
+            st = "[[draw]] تعادل!"
         else:
-            st = f"🏆 الفائز: {self.p[self.result].mention}"
-        return mk("❌⭕ اكس او", f"{p0.mention} ❌  🆚  {p1.mention} ⭕\n\n{st}")
+            st = f"[[trophy]] الفائز: {self.p[self.result].mention}"
+        return mk("[[x]][[o]] اكس او", f"{p0.mention} [[x]]  [[vs]]  {p1.mention} [[o]]\n\n{st}")
 
 
 async def turn_loop(g, v, m):
@@ -119,7 +119,7 @@ async def turn_loop(g, v, m):
             v.result = 1 - loser
             v.refresh()
             await m.edit(embed=v.emb(), view=v)
-            await say(g, "⏰ انسحاب", f"{v.p[loser].mention} ما تفاعل فخسر.")
+            await say(g, "[[clock]] انسحاب", f"{v.p[loser].mention} ما تفاعل فخسر.")
             break
 
 
@@ -134,23 +134,23 @@ class XOMode(discord.ui.View):
             return False
         return True
 
-    @discord.ui.button(label="لعب ضد شخص", emoji="👥", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="لعب ضد شخص", emoji="[[users]]", style=discord.ButtonStyle.secondary)
     async def person(self, i: discord.Interaction, b: discord.ui.Button):
         self.mode = "person"
         await i.response.defer()
         self.ev.set()
 
-    @discord.ui.button(label="لعب ضد ذكاء اصطناعي", emoji="🤖", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label="لعب ضد ذكاء اصطناعي", emoji="[[bot]]", style=discord.ButtonStyle.primary)
     async def ai(self, i: discord.Interaction, b: discord.ui.Button):
         self.mode = "ai"
         await i.response.defer()
         self.ev.set()
 
 
-@game("اكس", "xo", "❌⭕ اكس او", "group", 60)
+@game("اكس", "xo", "[[x]][[o]] اكس او", "group", 60)
 async def g_xo(g):
     v = XOMode(g.starter)
-    e = discord.Embed(title="🎮 لعبة XO - اختر وضع اللعب", description="اختر كيف تريد أن تلعب:", color=COLOR)
+    e = discord.Embed(title="[[game]] لعبة XO - اختر وضع اللعب", description="اختر كيف تريد أن تلعب:", color=COLOR)
     e.set_footer(text="اختر الوضع المناسب لك!")
     if bot.user:
         e.set_thumbnail(url=bot.user.display_avatar.url)
@@ -167,7 +167,7 @@ async def g_xo(g):
         pl = await lobby(g, "", 2, 2, 30, prejoin=True)
         if not pl:
             return
-    await vs_image(g, pl[0], pl[1], "❌⭕ اكس او")
+    await vs_image(g, pl[0], pl[1], "[[x]][[o]] اكس او")
     v = TTT(pl[0], pl[1])
     m = await g.channel.send(embed=v.emb(), view=v)
     g.views.append((v, m))
@@ -175,12 +175,12 @@ async def g_xo(g):
     if v.result in (0, 1):
         await finish(g, [v.p[v.result]], 1, 3)
     elif v.result == -1:
-        await say(g, "🤝 تعادل", "ما فيه فائز.")
+        await say(g, "[[draw]] تعادل", "ما فيه فائز.")
 
 
 # ================================================================ حجره ورقه مقص (بطولة إقصائية)
-RPS = {"🪨": "حجر", "📄": "ورقة", "✂️": "مقص"}
-BEATS = {"🪨": "✂️", "📄": "🪨", "✂️": "📄"}
+RPS = {"[[rock]]": "حجر", "[[paper]]": "ورقة", "[[scissors]]": "مقص"}
+BEATS = {"[[rock]]": "[[scissors]]", "[[paper]]": "[[rock]]", "[[scissors]]": "[[paper]]"}
 
 
 class RoundBtn(discord.ui.Button):
@@ -208,7 +208,7 @@ class RoundView(discord.ui.View):
             self.add_item(RoundBtn(e))
 
 
-@game("حجره", "rps", "✊ حجرة ورقة مقص", "group", 20)
+@game("حجره", "rps", "[[fist]] حجرة ورقة مقص", "group", 20)
 async def g_rps(g):
     pl = await lobby(g, "", 2, 10, 10)
     if not pl:
@@ -223,12 +223,12 @@ async def g_rps(g):
             if not pairs:
                 break
             if len(pairs) == 1 and attempt == 1 and not bye:
-                await vs_image(g, pairs[0][0], pairs[0][1], f"✊ الجولة {rnd}")
+                await vs_image(g, pairs[0][0], pairs[0][1], f"[[fist]] الجولة {rnd}")
             v = RoundView({p.id for pr in pairs for p in pr})
-            lines = "\n".join(f"• {a.mention} 🆚 {b.mention}" for a, b in pairs)
+            lines = "\n".join(f"• {a.mention} [[vs]] {b.mention}" for a, b in pairs)
             if bye and attempt == 1:
-                lines += f"\n🎁 {bye.mention} تأهل تلقائياً"
-            title = f"✊ الجولة {rnd}" + (f" (إعادة {attempt - 1})" if attempt > 1 else "")
+                lines += f"\n[[gift]] {bye.mention} تأهل تلقائياً"
+            title = f"[[fist]] الجولة {rnd}" + (f" (إعادة {attempt - 1})" if attempt > 1 else "")
             m = await say(g, title, f"{lines}\n\nكل لاعب يختار ({g.T()} ثانية)", view=v)
             try:
                 await asyncio.wait_for(v.ev.wait(), g.T())
@@ -240,33 +240,33 @@ async def g_rps(g):
                 pa, pb = v.picks.get(a.id), v.picks.get(b.id)
                 if pa is None and pb is None:
                     if DB.settings["afk_kick"]:
-                        res.append(f"🚪 {a.mention} و {b.mention} ما تفاعلوا — طلعوا الاثنين")
+                        res.append(f"[[exit]] {a.mention} و {b.mention} ما تفاعلوا — طلعوا الاثنين")
                     else:
                         w = random.choice([a, b])
                         winners.append(w)
-                        res.append(f"⏰ ما تفاعلوا — تأهل {w.mention} بالقرعة")
+                        res.append(f"[[clock]] ما تفاعلوا — تأهل {w.mention} بالقرعة")
                 elif pa is None:
                     winners.append(b)
-                    res.append(f"🚪 {a.mention} ما تفاعل → تأهل {b.mention}")
+                    res.append(f"[[exit]] {a.mention} ما تفاعل → تأهل {b.mention}")
                 elif pb is None:
                     winners.append(a)
-                    res.append(f"🚪 {b.mention} ما تفاعل → تأهل {a.mention}")
+                    res.append(f"[[exit]] {b.mention} ما تفاعل → تأهل {a.mention}")
                 elif pa == pb:
                     tied.append((a, b))
-                    res.append(f"🤝 {a.mention} {pa} = {pb} {b.mention} (تعادل)")
+                    res.append(f"[[draw]] {a.mention} {pa} = {pb} {b.mention} (تعادل)")
                 else:
                     w = a if BEATS[pa] == pb else b
                     winners.append(w)
-                    res.append(f"{a.mention} {pa} 🆚 {pb} {b.mention} → 🏆 {w.mention}")
-            await say(g, "📊 النتائج", "\n".join(res))
+                    res.append(f"{a.mention} {pa} [[vs]] {pb} {b.mention} → [[trophy]] {w.mention}")
+            await say(g, "[[chart]] النتائج", "\n".join(res))
             pairs = tied
             await asyncio.sleep(2)
         for a, b in pairs:
             winners.append(random.choice([a, b]))
         alive, rnd = winners, rnd + 1
     if not alive:
-        return await say(g, "🏁", "ما بقي أحد!")
-    await say(g, "🏆 الفائز", f"{alive[0].mention} آخر لاعب بقي!")
+        return await say(g, "[[flag]]", "ما بقي أحد!")
+    await say(g, "[[trophy]] الفائز", f"{alive[0].mention} آخر لاعب بقي!")
     await finish(g, [alive[0]], 1, 3)
 
 
@@ -282,7 +282,7 @@ class ColBtn(discord.ui.Button):
     async def callback(self, i: discord.Interaction):
         v: "C4" = self.view
         if i.user != v.p[v.turn]:
-            return await i.response.send_message("مو دورك ✋", ephemeral=True)
+            return await i.response.send_message("مو دورك ", ephemeral=True)
         if not v.drop(self.c):
             return await i.response.send_message("العمود ممتلئ", ephemeral=True)
         await i.response.edit_message(embed=v.emb(), view=v)
@@ -330,24 +330,24 @@ class C4(discord.ui.View):
         return False
 
     def emb(self):
-        sym = {None: "⚫", 0: "🔴", 1: "🟡"}
+        sym = {None: "[[dot_empty]]", 0: "[[disc]]", 1: "[[ring]]"}
         grid = "\n".join("".join(sym[x] for x in row) for row in self.board)
-        grid += "\n" + "".join(["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"])
+        grid += "\n" + "".join(["[[n1]]", "[[n2]]", "[[n3]]", "[[n4]]", "[[n5]]", "[[n6]]", "[[n7]]"])
         if self.result is None:
             st = f"دور: {self.p[self.turn].mention} ({sym[self.turn]})"
         elif self.result == -1:
-            st = "🤝 تعادل!"
+            st = "[[draw]] تعادل!"
         else:
-            st = f"🏆 الفائز: {self.p[self.result].mention}"
-        return mk("🔴🟡 وصل", f"{self.p[0].mention} 🔴  🆚  {self.p[1].mention} 🟡\n\n{grid}\n\n{st}")
+            st = f"[[trophy]] الفائز: {self.p[self.result].mention}"
+        return mk("[[disc]][[ring]] وصل", f"{self.p[0].mention} [[disc]]  [[vs]]  {self.p[1].mention} [[ring]]\n\n{grid}\n\n{st}")
 
 
-@game("وصل", "connect", "🔴🟡 وصل", "group", 60)
+@game("وصل", "connect", "[[disc]][[ring]] وصل", "group", 60)
 async def g_connect(g):
     pl = await lobby(g, "", 2, 2, 30, prejoin=True)
     if not pl:
         return
-    await vs_image(g, pl[0], pl[1], "🔴🟡 وصل")
+    await vs_image(g, pl[0], pl[1], "[[disc]][[ring]] وصل")
     v = C4(pl[0], pl[1])
     m = await g.channel.send(embed=v.emb(), view=v)
     g.views.append((v, m))
@@ -355,24 +355,24 @@ async def g_connect(g):
     if v.result in (0, 1):
         await finish(g, [v.p[v.result]], 1, 3)
     elif v.result == -1:
-        await say(g, "🤝 تعادل", "ما فيه فائز.")
+        await say(g, "[[draw]] تعادل", "ما فيه فائز.")
 
 
 # ================================================================ لغم
 class MineBtn(discord.ui.Button):
     def __init__(self, k):
-        super().__init__(label="❓", style=discord.ButtonStyle.secondary, row=k // 5)
+        super().__init__(label="[[question]]", style=discord.ButtonStyle.secondary, row=k // 5)
         self.k = k
 
     async def callback(self, i: discord.Interaction):
         v: "MineView" = self.view
         if i.user != v.cur:
-            return await i.response.send_message("مو دورك ✋", ephemeral=True)
+            return await i.response.send_message("مو دورك ", ephemeral=True)
         if self.k == v.mine:
             v.boom = True
-            self.label, self.style = "💣", discord.ButtonStyle.danger
+            self.label, self.style = "[[bomb]]", discord.ButtonStyle.danger
         else:
-            self.label, self.style = "✅", discord.ButtonStyle.success
+            self.label, self.style = "[[check]]", discord.ButtonStyle.success
         self.disabled = True
         if v.boom:
             for c in v.children:
@@ -390,7 +390,7 @@ class MineView(discord.ui.View):
             self.add_item(b)
 
 
-@game("لغم", "mine", "💣 لغم", "group", 30)
+@game("لغم", "mine", "[[bomb]] لغم", "group", 30)
 async def g_mine(g):
     pl = await lobby(g, "", 2, 15, 30)
     if not pl:
@@ -400,40 +400,40 @@ async def g_mine(g):
     rnd = 1
     while len(alive) > 1:
         v = MineView(random.randrange(20))
-        m = await say(g, f"💣 الجولة {rnd}", "جاهزين...", view=v)
+        m = await say(g, f"[[bomb]] الجولة {rnd}", "جاهزين...", view=v)
         idx, skips = 0, 0
         while True:
             cur = alive[idx % len(alive)]
             v.cur = cur
             v.ev.clear()
-            await m.edit(embed=mk(f"💣 الجولة {rnd}", f"دور {cur.mention} — اختر مربع ({g.T()} ثانية)"))
+            await m.edit(embed=mk(f"[[bomb]] الجولة {rnd}", f"دور {cur.mention} — اختر مربع ({g.T()} ثانية)"))
             try:
                 await asyncio.wait_for(v.ev.wait(), g.T())
             except asyncio.TimeoutError:
                 if DB.settings["afk_kick"]:
-                    out, reason = cur, "ما تفاعل 🚪"
+                    out, reason = cur, "ما تفاعل [[exit]]"
                     break
                 skips += 1
                 if skips >= len(alive) * 2:
-                    return await say(g, "⏰", "ما أحد تفاعل، انتهت اللعبة.")
+                    return await say(g, "[[clock]]", "ما أحد تفاعل، انتهت اللعبة.")
                 idx += 1
                 continue
             skips = 0
             if v.boom:
-                out, reason = cur, "داس على اللغم 💥"
+                out, reason = cur, "داس على اللغم [[boom]]"
                 break
             idx += 1
-        v.btns[v.mine].label, v.btns[v.mine].style = "💣", discord.ButtonStyle.danger
+        v.btns[v.mine].label, v.btns[v.mine].style = "[[bomb]]", discord.ButtonStyle.danger
         await close(m, v)
         alive.remove(out)
-        await say(g, "💥 إقصاء", f"{out.mention} {reason}\nالباقين: {len(alive)}")
+        await say(g, "[[boom]] إقصاء", f"{out.mention} {reason}\nالباقين: {len(alive)}")
         rnd += 1
         await asyncio.sleep(2)
     await finish(g, [alive[0]], 1, 3)
 
 
 # ================================================================ روليت
-@game("روليت", "roulette", "🎡 روليت", "group", 30)
+@game("روليت", "roulette", "[[wheel]] روليت", "group", 30)
 async def g_roulette(g):
     pl = await lobby(g, "", 3, 20, 60)
     if not pl:
@@ -455,17 +455,17 @@ async def g_roulette(g):
             return None
         if uid in shield and not pierce:
             shield.discard(uid)
-            return f"🛡️ درع {alive[uid].mention} صدّ الإقصاء!"
+            return f"[[shield]] درع {alive[uid].mention} صدّ الإقصاء!"
         m = alive.pop(uid)
         dead[uid] = m
         if by in prof:
             prof[by]["rout"] += 1
-        txt = f"💥 طلع {m.mention}"
+        txt = f"[[boom]] طلع {m.mention}"
         lk = links.pop(uid, None)
         if lk is not None and lk in alive:
             m2 = alive.pop(lk)
             dead[lk] = m2
-            txt += f" وسحب معه {m2.mention} 🔗"
+            txt += f" وسحب معه {m2.mention} [[link]]"
         return txt
 
     def chk_done():
@@ -479,35 +479,35 @@ async def g_roulette(g):
             n = 3 if "bomb_up" in ups[uid] else 2
             pool = [x for x in alive if x != uid]
             out = [kill(v, by=uid) for v in random.sample(pool, min(n, len(pool)))]
-            return f"💣 {me} فجّر قنبلة!\n" + "\n".join(o for o in out if o)
+            return f"[[bomb]] {me} فجّر قنبلة!\n" + "\n".join(o for o in out if o)
         if k == "revive":
             n = 2 if "revive_up" in ups[uid] else 1
             back = random.sample(list(dead), min(n, len(dead)))
             if not back:
                 used[uid].discard(k)
-                return "💓 ما فيه أحد مطرود يرجع!"
+                return "[[heart]] ما فيه أحد مطرود يرجع!"
             for x in back:
                 alive[x] = dead.pop(x)
-            return f"💓 {me} أنعش " + "، ".join(alive[x].mention for x in back)
+            return f"[[heart]] {me} أنعش " + "، ".join(alive[x].mention for x in back)
         if k == "swap":
             nums[uid], nums[t] = nums[t], nums[uid]
-            return f"🔁 {me} بدّل مكانه مع {alive[t].mention}"
+            return f"[[repeat]] {me} بدّل مكانه مع {alive[t].mention}"
         if k == "block":
             pending[t] = 2 if "block_up" in ups[uid] else 1
-            return f"🔒 {me} منع {alive[t].mention} من استخدام خصائصه!"
+            return f"[[lock]] {me} منع {alive[t].mention} من استخدام خصائصه!"
         if k == "attack":
-            return f"⚔️ {me} هجم!\n" + (kill(t, pierce=True, by=uid) or "")
+            return f"[[swords]] {me} هجم!\n" + (kill(t, pierce=True, by=uid) or "")
         if k == "hide":
             hidden.add(uid)
-            return f"🙈 {me} اختفى من العجلة بهالجولة"
+            return f"[[hide]] {me} اختفى من العجلة بهالجولة"
         if k == "link":
             links[uid] = t
-            return f"🔗 {me} ربط مصيره بـ {alive[t].mention}"
+            return f"[[link]] {me} ربط مصيره بـ {alive[t].mention}"
         if k == "hack":
             hack[0] = uid
-            return f"💻 {me} هكّر العجلة!"
+            return f"[[hack]] {me} هكّر العجلة!"
         if k == "snipe":
-            return f"🎯 {me} قنص!\n" + (kill(t, pierce=True, by=uid) or "")
+            return f"[[target]] {me} قنص!\n" + (kill(t, pierce=True, by=uid) or "")
         return None
 
     TARGET = {"swap", "block", "attack", "link", "snipe"}
@@ -515,13 +515,13 @@ async def g_roulette(g):
     async def apply_prop(ii: discord.Interaction, k):
         uid = ii.user.id
         if uid not in alive or k in used[uid] or uid in blocked:
-            return await ii.response.edit_message(content="❌ غير متاح", view=None)
+            return await ii.response.edit_message(content="[[x]] غير متاح", view=None)
         if k == "reveal":
             used[uid].add(k)
             hid = "، ".join(alive[x].display_name for x in hidden if x in alive) or "ما فيه"
             shl = "، ".join(alive[x].display_name for x in shield if x in alive) or "ما فيه"
             lnk = "، ".join(f"{alive[a].display_name}→{alive[b].display_name}" for a, b in links.items() if a in alive and b in alive) or "ما فيه"
-            return await ii.response.edit_message(content=f"👁️ **المخفيين:** {hid}\n🛡️ **الدروع:** {shl}\n🔗 **الروابط:** {lnk}", view=None)
+            return await ii.response.edit_message(content=f"[[eye]] **المخفيين:** {hid}\n[[shield]] **الدروع:** {shl}\n[[link]] **الروابط:** {lnk}", view=None)
         if k in TARGET:
             opts = [alive[x] for x in alive if x != uid and (k == "snipe" or x not in hidden)]
             if not opts:
@@ -529,16 +529,16 @@ async def g_roulette(g):
 
             async def tpick(i3: discord.Interaction, tid):
                 if tid not in alive or k in used[uid]:
-                    return await i3.response.edit_message(content="❌ غير متاح", view=None)
+                    return await i3.response.edit_message(content="[[x]] غير متاح", view=None)
                 txt = run_prop(uid, k, tid)
-                await i3.response.edit_message(content="✅ تم", view=None)
+                await i3.response.edit_message(content="[[check]] تم", view=None)
                 if txt:
                     await g.channel.send(txt)
                 chk_done()
 
             return await ephemeral_pick(ii, opts, f"اختر الهدف لـ {PROPS[k][0]}", tpick)
         txt = run_prop(uid, k, None)
-        await ii.response.edit_message(content="✅ تم", view=None)
+        await ii.response.edit_message(content="[[check]] تم", view=None)
         if txt:
             await g.channel.send(txt)
         chk_done()
@@ -546,9 +546,9 @@ async def g_roulette(g):
     async def open_props(i: discord.Interaction):
         uid = i.user.id
         if uid not in alive:
-            return await i.response.send_message("انت طالع من اللعبة 💀", ephemeral=True)
+            return await i.response.send_message("انت طالع من اللعبة [[skull]]", ephemeral=True)
         if uid in blocked:
-            return await i.response.send_message("🔒 خصائصك ممنوعة بهالجولة", ephemeral=True)
+            return await i.response.send_message("[[lock]] خصائصك ممنوعة بهالجولة", ephemeral=True)
         avail = [k for k in owned.get(uid, ()) if k not in used[uid]]
         if not avail:
             return await i.response.send_message("ما عندك خصائص متاحة (اشتر من `متجر`)", ephemeral=True)
@@ -573,12 +573,12 @@ async def g_roulette(g):
         else:
             chooser = random.choice(pool)
         cm = alive[chooser]
-        m = await say(g, f"🎡 الجولة {rnd}", "العجلة تدور...")
+        m = await say(g, f"[[wheel]] الجولة {rnd}", "العجلة تدور...")
         for _ in range(8):
             x = random.choice(list(alive))
-            await m.edit(embed=mk(f"🎡 الجولة {rnd}", f"العجلة تدور...\n# {nums[x]} • {alive[x].display_name}"))
+            await m.edit(embed=mk(f"[[wheel]] الجولة {rnd}", f"العجلة تدور...\n# {nums[x]} • {alive[x].display_name}"))
             await asyncio.sleep(0.45)
-        await m.edit(embed=mk(f"🎡 الجولة {rnd}", f"وقفت على **{nums[chooser]}** — {cm.mention}!"))
+        await m.edit(embed=mk(f"[[wheel]] الجولة {rnd}", f"وقفت على **{nums[chooser]}** — {cm.mention}!"))
 
         targets = [alive[x] for x in alive if x != chooser and x not in hidden] or [alive[x] for x in alive if x != chooser]
         done, choice = asyncio.Event(), [None]
@@ -591,17 +591,17 @@ async def g_roulette(g):
 
         async def pick(i: discord.Interaction, chooser=chooser, choice=choice, done=done, sel=sel):
             if i.user.id != chooser:
-                return await i.response.send_message("مو دورك ✋", ephemeral=True)
+                return await i.response.send_message("مو دورك ", ephemeral=True)
             choice[0] = int(sel.values[0])
             await i.response.defer()
             done.set()
 
         sel.callback = pick
         view.add_item(sel)
-        pb = discord.ui.Button(label="خصائصي", emoji="⚡", style=discord.ButtonStyle.secondary)
+        pb = discord.ui.Button(label="خصائصي", emoji="[[bolt]]", style=discord.ButtonStyle.secondary)
         pb.callback = open_props
         view.add_item(pb)
-        pm = await say(g, "🎯 اختيار الإقصاء", f"{cm.mention} اختر من تبي تطلّعه ({g.T()} ثانية)\n⚡ أي لاعب يقدر يستخدم خصائصه من الزر.", view=view)
+        pm = await say(g, "[[target]] اختيار الإقصاء", f"{cm.mention} اختر من تبي تطلّعه ({g.T()} ثانية)\n[[bolt]] أي لاعب يقدر يستخدم خصائصه من الزر.", view=view)
         try:
             await asyncio.wait_for(done.wait(), g.T())
         except asyncio.TimeoutError:
@@ -613,7 +613,7 @@ async def g_roulette(g):
             txt = f"{cm.mention} انطرد قبل ما يختار!"
         elif choice[0] is None:
             if DB.settings["afk_kick"]:
-                txt = (kill(chooser) or "") + " (ما تفاعل 🚪)"
+                txt = (kill(chooser) or "") + " (ما تفاعل [[exit]])"
             else:
                 tgt = random.choice([x for x in alive if x != chooser])
                 txt, show_img = kill(tgt, by=chooser), True
@@ -624,7 +624,7 @@ async def g_roulette(g):
         eq = prof[chooser]["equip"] if show_img else None
         path = os.path.join(IMG_DIR, "shop", f"{eq}.png") if eq else None
         file = discord.File(path, "elim.png") if path and os.path.exists(path) else None
-        await say(g, "💥 إقصاء", txt or "—", file=file)
+        await say(g, "[[boom]] إقصاء", txt or "—", file=file)
 
         hidden.clear()
         for u in list(blocked):
@@ -642,14 +642,14 @@ async def g_roulette(g):
         DB.save()
         await finish(g, [w], 1, 10)
     else:
-        await say(g, "🏁", "ما بقي أحد!")
+        await say(g, "[[flag]]", "ما بقي أحد!")
 
 
 # ================================================================ مافيا
-AR = {"mafia": "🔪 مافيا", "doctor": "💊 طبيب", "cop": "🕵️ محقق", "citizen": "🙂 مواطن"}
+AR = {"mafia": "[[knife]] مافيا", "doctor": "[[pill]] طبيب", "cop": "[[detective]] محقق", "citizen": "[[person]] مواطن"}
 
 
-@game("مافيا", "mafia", "🕵️ مافيا", "group", 45)
+@game("مافيا", "mafia", "[[detective]] مافيا", "group", 45)
 async def g_mafia(g):
     pl = await lobby(g, "", 4, 20, 60)
     if not pl:
@@ -665,7 +665,7 @@ async def g_mafia(g):
     doc_self = [False]
 
     rv = discord.ui.View(timeout=None)
-    rb = discord.ui.Button(label="اعرف دورك", emoji="🎭", style=discord.ButtonStyle.primary)
+    rb = discord.ui.Button(label="اعرف دورك", emoji="[[mask]]", style=discord.ButtonStyle.primary)
 
     async def reveal(i: discord.Interaction):
         r = role.get(i.user.id)
@@ -679,7 +679,7 @@ async def g_mafia(g):
 
     rb.callback = reveal
     rv.add_item(rb)
-    rm = await say(g, "🕵️ مافيا — تم توزيع الأدوار", f"اللاعبين: {n} | المافيا: {nm} | طبيب: 1 | محقق: 1\nاضغط الزر لمعرفة دورك (سري).", view=rv)
+    rm = await say(g, "[[detective]] مافيا — تم توزيع الأدوار", f"اللاعبين: {n} | المافيا: {nm} | طبيب: 1 | محقق: 1\nاضغط الزر لمعرفة دورك (سري).", view=rv)
     await asyncio.sleep(20)
     await close(rm, rv)
 
@@ -696,7 +696,7 @@ async def g_mafia(g):
                 continue
             miss[u] += 1
             if DB.settings["afk_kick"] and miss[u] >= 2:
-                lines.append(f"🚪 انطرد {alive.pop(u).mention} لعدم التفاعل")
+                lines.append(f"[[exit]] انطرد {alive.pop(u).mention} لعدم التفاعل")
         return lines
 
     night, text = 1, ""
@@ -714,7 +714,7 @@ async def g_mafia(g):
 
         async def act(i: discord.Interaction, r):
             if i.user.id not in alive or role[i.user.id] != r:
-                return await i.response.send_message("هذا مو دورك 😉", ephemeral=True)
+                return await i.response.send_message("هذا مو دورك ", ephemeral=True)
             uid = i.user.id
             opts = [p for p in alive.values() if not (r == "mafia" and role[p.id] == "mafia")]
             if r == "doctor" and doc_self[0]:
@@ -728,10 +728,10 @@ async def g_mafia(g):
                 if r == "doctor" and t == uid:
                     doc_self[0] = True
                 miss[uid] = 0
-                msg = "✅ تم"
+                msg = "[[check]] تم"
                 if r == "cop":
                     rr = role[t]
-                    msg = f"{alive[t].display_name}: " + ("🔪 مافيا!" if rr == "mafia" else "🕵️ محقق" if rr == "cop" else "🙂 مواطن")
+                    msg = f"{alive[t].display_name}: " + ("[[knife]] مافيا!" if rr == "mafia" else "[[detective]] محقق" if rr == "cop" else "[[person]] مواطن")
                 await ii.response.edit_message(content=msg, view=None)
                 check_done()
 
@@ -744,11 +744,11 @@ async def g_mafia(g):
             return cb
 
         nv = discord.ui.View(timeout=None)
-        for r, label in (("mafia", "🔪 مافيا"), ("doctor", "💊 طبيب"), ("cop", "🕵️ محقق")):
+        for r, label in (("mafia", "[[knife]] مافيا"), ("doctor", "[[pill]] طبيب"), ("cop", "[[detective]] محقق")):
             bt = discord.ui.Button(label=label, style=discord.ButtonStyle.secondary)
             bt.callback = mkcb(r)
             nv.add_item(bt)
-        nmsg = await say(g, f"🌙 الليل {night}", f"الأحياء: {len(alive)}\nالمافيا والطبيب والمحقق: اضغطوا زر دوركم واختاروا ({g.T()} ثانية).", view=nv)
+        nmsg = await say(g, f"[[moon]] الليل {night}", f"الأحياء: {len(alive)}\nالمافيا والطبيب والمحقق: اضغطوا زر دوركم واختاروا ({g.T()} ثانية).", view=nv)
         try:
             await asyncio.wait_for(ev.wait(), g.T())
         except asyncio.TimeoutError:
@@ -762,10 +762,10 @@ async def g_mafia(g):
         votes = list(acts["mafia"].values())
         victim = max(set(votes), key=lambda x: (votes.count(x), random.random())) if votes else None
         if victim is not None and victim == acts["doctor"]:
-            text = "💊 الطبيب أنقذ ضحية المافيا! ما مات أحد."
+            text = "[[pill]] الطبيب أنقذ ضحية المافيا! ما مات أحد."
         elif victim is not None and victim in alive:
             dead = alive.pop(victim)
-            text = f"🔪 المافيا قتلوا {dead.mention} (كان {AR[role[victim]]})"
+            text = f"[[knife]] المافيا قتلوا {dead.mention} (كان {AR[role[victim]]})"
         else:
             text = "الليل مرّ بهدوء."
         text += ("\n" + "\n".join(afk_lines)) if afk_lines else ""
@@ -775,7 +775,7 @@ async def g_mafia(g):
 
         # ---- نقاش ثم تصويت
         disc = int(DB.settings["discussion"])
-        await say(g, f"☀️ النهار {night}", f"{text}\n\n💬 وقت النقاش: **{disc}** ثانية")
+        await say(g, f"[[sun]] النهار {night}", f"{text}\n\n[[chat]] وقت النقاش: **{disc}** ثانية")
         await asyncio.sleep(disc)
         votes_d, ev2 = {}, asyncio.Event()
         vv = discord.ui.View(timeout=None)
@@ -786,16 +786,16 @@ async def g_mafia(g):
 
         async def vote(i: discord.Interaction):
             if i.user.id not in alive:
-                return await i.response.send_message("الأموات ما يصوتون 💀", ephemeral=True)
+                return await i.response.send_message("الأموات ما يصوتون [[skull]]", ephemeral=True)
             votes_d[i.user.id] = int(sel.values[0])
             miss[i.user.id] = 0
-            await i.response.send_message("✅ تم تسجيل صوتك", ephemeral=True)
+            await i.response.send_message("[[check]] تم تسجيل صوتك", ephemeral=True)
             if len(votes_d) >= len(alive):
                 ev2.set()
 
         sel.callback = vote
         vv.add_item(sel)
-        dm = await say(g, f"🗳️ التصويت {night}", f"صوّتوا على من تشكون فيه ({g.T()} ثانية).", view=vv)
+        dm = await say(g, f"[[vote]] التصويت {night}", f"صوّتوا على من تشكون فيه ({g.T()} ثانية).", view=vv)
         try:
             await asyncio.wait_for(ev2.wait(), g.T())
         except asyncio.TimeoutError:
@@ -812,10 +812,10 @@ async def g_mafia(g):
             tops = [t for t, c in tally.items() if c == top]
             if len(tops) == 1 and tops[0] in alive:
                 out = alive.pop(tops[0])
-                out_text = f"🗳️ انطرد {out.mention} وكان {AR[role[out.id]]}"
+                out_text = f"[[vote]] انطرد {out.mention} وكان {AR[role[out.id]]}"
         if afk_lines:
             out_text += "\n" + "\n".join(afk_lines)
-        await say(g, "🗳️ نتيجة التصويت", out_text)
+        await say(g, "[[vote]] نتيجة التصويت", out_text)
         w = winner()
         if w:
             text = out_text
@@ -824,8 +824,8 @@ async def g_mafia(g):
         await asyncio.sleep(3)
 
     roles_txt = "\n".join(f"{p.mention}: {AR[role[p.id]]}" for p in pl)
-    head = "🏆 فاز **المواطنين**!" if w == "citizens" else "😈 فازت **المافيا**!"
-    await say(g, "🕵️ انتهت المافيا", f"{text}\n\n{head}\n\n{roles_txt}")
+    head = "[[trophy]] فاز **المواطنين**!" if w == "citizens" else " فازت **المافيا**!"
+    await say(g, "[[detective]] انتهت المافيا", f"{text}\n\n{head}\n\n{roles_txt}")
     winners = [p for p in pl if (role[p.id] == "mafia") == (w == "mafia")]
     await finish(g, winners, 1, 3)
 
@@ -833,14 +833,14 @@ async def g_mafia(g):
 # ================================================================ كراسي
 class ChairBtn(discord.ui.Button):
     def __init__(self):
-        super().__init__(label="🪑", style=discord.ButtonStyle.secondary, disabled=True)
+        super().__init__(label="[[chair]]", style=discord.ButtonStyle.secondary, disabled=True)
 
     async def callback(self, i: discord.Interaction):
         v: "Chairs" = self.view
         if i.user not in v.alive:
             return await i.response.send_message("انت مو داخل اللعبة", ephemeral=True)
         if i.user in v.seated:
-            return await i.response.send_message("انت جالس أصلاً 😎", ephemeral=True)
+            return await i.response.send_message("انت جالس أصلاً ", ephemeral=True)
         v.seated.append(i.user)
         self.label, self.style, self.disabled = i.user.display_name[:12], discord.ButtonStyle.success, True
         if len(v.seated) >= v.n:
@@ -856,7 +856,7 @@ class Chairs(discord.ui.View):
             self.add_item(ChairBtn())
 
 
-@game("كراسي", "chairs", "🪑 كراسي", "group", 10)
+@game("كراسي", "chairs", "[[chair]] كراسي", "group", 10)
 async def g_chairs(g):
     pl = await lobby(g, "", 3, 20, 30)
     if not pl:
@@ -864,11 +864,11 @@ async def g_chairs(g):
     alive, rnd = pl[:], 1
     while len(alive) > 1:
         v = Chairs(alive, len(alive) - 1)
-        m = await say(g, f"🪑 الجولة {rnd}", f"🎵 الموسيقى شغالة...\nاللاعبين: {len(alive)} | الكراسي: {len(alive) - 1}", view=v)
+        m = await say(g, f"[[chair]] الجولة {rnd}", f"[[music]] الموسيقى شغالة...\nاللاعبين: {len(alive)} | الكراسي: {len(alive) - 1}", view=v)
         await asyncio.sleep(random.uniform(3, 8))
         for c in v.children:
             c.disabled = False
-        await m.edit(embed=mk(f"🪑 الجولة {rnd}", "⏸️ **وقفت الموسيقى! اجلس بسرعة!**"), view=v)
+        await m.edit(embed=mk(f"[[chair]] الجولة {rnd}", "[[pause]] **وقفت الموسيقى! اجلس بسرعة!**"), view=v)
         try:
             await asyncio.wait_for(v.ev.wait(), g.T())
         except asyncio.TimeoutError:
@@ -876,19 +876,19 @@ async def g_chairs(g):
         seated = list(v.seated)
         await close(m, v)
         if not seated:
-            return await say(g, "😴", "ما أحد جلس! انتهت اللعبة بدون فائز.")
+            return await say(g, "", "ما أحد جلس! انتهت اللعبة بدون فائز.")
         out = [p for p in alive if p not in seated]
-        await say(g, "💥 طلعوا", "، ".join(p.mention for p in out))
+        await say(g, "[[boom]] طلعوا", "، ".join(p.mention for p in out))
         alive, rnd = seated, rnd + 1
         await asyncio.sleep(2)
     await finish(g, [alive[0]], 1, 3)
 
 
 # ================================================================ هايد (اختباء بالجولات)
-SPOT_EMOJIS = ["🛋️", "🚪", "🛏️", "🌳", "🚗", "🛁", "📦", "🪟", "🧺", "🪴", "🗄️", "🏠", "⛺", "🛖", "🪑", "🧰", "🎪", "🚿", "🕳️", "🪜"]
+SPOT_EMOJIS = ["[[sofa]]", "[[exit]]", "[[bed]]", "[[tree]]", "[[car]]", "[[bath]]", "[[box]]", "[[window]]", "[[basket]]", "[[plant]]", "[[cabinet]]", "[[house]]", "[[tent]]", "[[hut]]", "[[chair]]", "[[toolbox]]", "[[circus]]", "[[shower]]", "[[hole]]", "[[ladder]]"]
 
 
-@game("هايد", "hide", "🙈 هايد", "group", 30)
+@game("هايد", "hide", "[[hide]] هايد", "group", 30)
 async def g_hide(g):
     pl = await lobby(g, "", 3, 10, 30)
     if not pl:
@@ -902,13 +902,13 @@ async def g_hide(g):
         spots = random.sample(SPOT_EMOJIS, n)
         hide, ev = {}, asyncio.Event()
         hv = discord.ui.View(timeout=None)
-        hb = discord.ui.Button(label="اختبئ", emoji="🙈", style=discord.ButtonStyle.primary)
+        hb = discord.ui.Button(label="اختبئ", emoji="[[hide]]", style=discord.ButtonStyle.primary)
 
         async def hb_cb(i: discord.Interaction, hiders=hiders, hide=hide, ev=ev, spots=spots):
             if i.user not in hiders:
-                return await i.response.send_message("انت الباحث أو مو باللعبة 😅", ephemeral=True)
+                return await i.response.send_message("انت الباحث أو مو باللعبة ", ephemeral=True)
             if i.user.id in hide:
-                return await i.response.send_message("اخترت مكانك أصلاً ✅", ephemeral=True)
+                return await i.response.send_message("اخترت مكانك أصلاً [[check]]", ephemeral=True)
             free = [k for k in range(len(spots)) if k not in hide.values()]
             sv = discord.ui.View(timeout=60)
             sel = discord.ui.Select(placeholder="اختر مكان اختبائك", options=[
@@ -921,7 +921,7 @@ async def g_hide(g):
                 if k in hide.values():
                     return await ii.response.edit_message(content="المكان انأخذ، اختر غيره", view=None)
                 hide[ii.user.id] = k
-                await ii.response.edit_message(content=f"✅ اختبأت في {spots[k]}", view=None)
+                await ii.response.edit_message(content=f"[[check]] اختبأت في {spots[k]}", view=None)
                 if len(hide) == len(hiders):
                     ev.set()
 
@@ -931,7 +931,7 @@ async def g_hide(g):
 
         hb.callback = hb_cb
         hv.add_item(hb)
-        m = await say(g, f"🙈 الجولة {rnd}", f"🔎 الباحث: {seeker.mention}\nالمختبئين ({len(hiders)}): اضغطوا **اختبئ** واختاروا مكانكم ({g.T()} ثانية)\nاللاعبين المتبقين: {len(alive)}", view=hv)
+        m = await say(g, f"[[hide]] الجولة {rnd}", f"[[search]] الباحث: {seeker.mention}\nالمختبئين ({len(hiders)}): اضغطوا **اختبئ** واختاروا مكانكم ({g.T()} ثانية)\nاللاعبين المتبقين: {len(alive)}", view=hv)
         try:
             await asyncio.wait_for(ev.wait(), g.T())
         except asyncio.TimeoutError:
@@ -943,11 +943,11 @@ async def g_hide(g):
                 if DB.settings["afk_kick"]:
                     alive.remove(h)
                     hiders.remove(h)
-                    kicked.append(f"🚪 انطرد {h.mention} (ما اختبأ)")
+                    kicked.append(f"[[exit]] انطرد {h.mention} (ما اختبأ)")
                 else:
                     hide[h.id] = random.choice([k for k in range(n) if k not in hide.values()])
         if kicked:
-            await say(g, "🚪 طرد", "\n".join(kicked))
+            await say(g, "[[exit]] طرد", "\n".join(kicked))
         if len(alive) <= 1 or not hiders:
             break
 
@@ -957,7 +957,7 @@ async def g_hide(g):
         def mkcb(k, btn, hiders=hiders, hide=hide, found=found, st=st, ev2=ev2, sv=sv, seeker=seeker, spots=spots):
             async def cb(i: discord.Interaction):
                 if i.user != seeker:
-                    return await i.response.send_message("الباحث فقط 🔎", ephemeral=True)
+                    return await i.response.send_message("الباحث فقط [[search]]", ephemeral=True)
                 hits = [h for h in hiders if hide[h.id] == k]
                 found.extend(hits)
                 st["left"] -= 1
@@ -970,7 +970,7 @@ async def g_hide(g):
                     for c in sv.children:
                         c.disabled = True
                 await i.response.edit_message(
-                    embed=mk(f"🔎 البحث — الجولة {rnd}", f"الباحث: {seeker.mention}\nلقى: {len(found)}/{len(hiders)} | محاولات باقية: {st['left']}"), view=sv)
+                    embed=mk(f"[[search]] البحث — الجولة {rnd}", f"الباحث: {seeker.mention}\nلقى: {len(found)}/{len(hiders)} | محاولات باقية: {st['left']}"), view=sv)
                 if done:
                     ev2.set()
 
@@ -980,7 +980,7 @@ async def g_hide(g):
             b = discord.ui.Button(emoji=spots[k], style=discord.ButtonStyle.secondary, row=k // 5)
             b.callback = mkcb(k, b)
             sv.add_item(b)
-        sm = await say(g, f"🔎 البحث — الجولة {rnd}", f"{seeker.mention} عندك **3 محاولات** تدوّر على {len(hiders)} مختبئين!", view=sv)
+        sm = await say(g, f"[[search]] البحث — الجولة {rnd}", f"{seeker.mention} عندك **3 محاولات** تدوّر على {len(hiders)} مختبئين!", view=sv)
         try:
             await asyncio.wait_for(ev2.wait(), 60)
         except asyncio.TimeoutError:
@@ -988,18 +988,18 @@ async def g_hide(g):
         await close(sm, sv)
         if st["used"] == 0 and DB.settings["afk_kick"]:
             alive.remove(seeker)
-            await say(g, "🚪 طرد", f"انطرد الباحث {seeker.mention} (ما تفاعل)")
+            await say(g, "[[exit]] طرد", f"انطرد الباحث {seeker.mention} (ما تفاعل)")
         for h in found:
             if h in alive:
                 alive.remove(h)
         if found:
-            await say(g, "💥 طلعوا", "، ".join(h.mention for h in found) + f"\nالباقين: {len(alive)}")
+            await say(g, "[[boom]] طلعوا", "، ".join(h.mention for h in found) + f"\nالباقين: {len(alive)}")
         else:
-            await say(g, "😅 ما لقى أحد", "ننتقل للجولة التالية!")
+            await say(g, " ما لقى أحد", "ننتقل للجولة التالية!")
         await asyncio.sleep(2)
     if not alive:
-        return await say(g, "🏁", "ما بقي أحد!")
-    await say(g, "🏆 الفائز" if len(alive) == 1 else "🏆 الفائزين", "، ".join(p.mention for p in alive))
+        return await say(g, "[[flag]]", "ما بقي أحد!")
+    await say(g, "[[trophy]] الفائز" if len(alive) == 1 else "[[trophy]] الفائزين", "، ".join(p.mention for p in alive))
     await finish(g, alive, 1, 3)
 
 
@@ -1007,7 +1007,7 @@ async def g_hide(g):
 VOTE_GAMES = ["روليت", "مافيا", "لغم", "بومب", "هايد", "حجره", "كراسي", "وصل"]
 
 
-@game("تصويت", "vote", "🗳️ تصويت", "group", 60)
+@game("تصويت", "vote", "[[vote]] تصويت", "group", 60)
 async def g_vote(g):
     names = [n for n in VOTE_GAMES if n in GAMES]
     votes = {}
@@ -1017,15 +1017,15 @@ async def g_vote(g):
         cnt = {n: 0 for n in names}
         for n in votes.values():
             cnt[n] += 1
-        lines = "\n".join(f"🎮 {n} : {cnt[n]}" for n in names)
-        e = discord.Embed(title="Game Vote", description=f"**التصويت على اللعبة**\n{lines}\n⏰ **ينتهي التصويت** <t:{end}:R>", color=COLOR)
+        lines = "\n".join(f"[[game]] {n} : {cnt[n]}" for n in names)
+        e = discord.Embed(title="Game Vote", description=f"**التصويت على اللعبة**\n{lines}\n[[clock]] **ينتهي التصويت** <t:{end}:R>", color=COLOR)
         if bot.user:
             e.set_thumbnail(url=bot.user.display_avatar.url)
         return e
 
     v = discord.ui.View(timeout=None)
     sel = discord.ui.Select(placeholder="اختر اللعبة التي تريد التصويت لها",
-                            options=[discord.SelectOption(label=n, emoji="🎮") for n in names])
+                            options=[discord.SelectOption(label=n, emoji="[[game]]") for n in names])
 
     async def cb(i: discord.Interaction):
         votes[i.user.id] = sel.values[0]
@@ -1039,11 +1039,11 @@ async def g_vote(g):
     await close(m, v)
     g.no_replay = True
     if not votes:
-        return await say(g, "🗳️", "ما أحد صوّت، انلغى التصويت.")
+        return await say(g, "[[vote]]", "ما أحد صوّت، انلغى التصويت.")
     cnt = {}
     for n in votes.values():
         cnt[n] = cnt.get(n, 0) + 1
     top = max(cnt.values())
     win = random.choice([n for n, c in cnt.items() if c == top])
-    await say(g, "🏆 اللعبة الفائزة", f"**{win}** بـ {top} صوت — تبدأ الحين!")
+    await say(g, "[[trophy]] اللعبة الفائزة", f"**{win}** بـ {top} صوت — تبدأ الحين!")
     g.next = win

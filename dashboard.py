@@ -89,23 +89,23 @@ def go(path, msg=""):
 
 def layout(body, request=None):
     msg = esc(request.query.get("msg", "")) if request else ""
-    nav = ('<a href="/dashboard">🏠 الرئيسية</a><a href="/dashboard/settings">⚙️ الإعدادات</a>'
-           '<a href="/dashboard/games">🎮 الألعاب والصور</a><a href="/dashboard/questions">❓ الأسئلة</a><a href="/logout">🚪 خروج</a>')
+    nav = ('<a href="/dashboard">الرئيسية</a><a href="/dashboard/settings">الإعدادات</a>'
+           '<a href="/dashboard/games">الألعاب والصور</a><a href="/dashboard/questions">الأسئلة</a><a href="/logout">خروج</a>')
     return web.Response(text=f"""<!doctype html><html lang="ar"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Temm Leo Store Dashboard</title><style>{CSS}</style></head>
-<body><div class="wrap"><h1>🎮 لوحة تحكم Temm Leo Store</h1><nav>{nav}</nav>{f'<div class="ok">✅ {msg}</div>' if msg else ''}{body}</div></body></html>""",
+<body><div class="wrap"><h1>لوحة تحكم Temm Leo Store</h1><nav>{nav}</nav>{f'<div class="ok"> {msg}</div>' if msg else ''}{body}</div></body></html>""",
                         content_type="text/html")
 
 
 # ------------------------------------------------------------------ login
 async def index(request):
-    return web.Response(text="Temm Leo Store bot is running ✅")
+    return web.Response(text="Temm Leo Store bot is running ")
 
 
 async def login_page(request):
     bad = "<p style='color:#e66'>كلمة السر غلط</p>" if request.query.get("bad") else ""
     return web.Response(text=f"""<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دخول</title><style>{CSS}</style></head><body><div class="wrap"><div class="card"><h1>🔐 دخول لوحة التحكم</h1>{bad}
+<title>دخول</title><style>{CSS}</style></head><body><div class="wrap"><div class="card"><h1>دخول لوحة التحكم</h1>{bad}
 <form method="post" action="/login"><label>كلمة السر<br><input type="password" name="password" autofocus style="width:100%"></label><button>دخول</button></form>
 <p><small>كلمة السر = متغير DASH_PASSWORD، أو اكتب /dashboard في ديسكورد (للأدمن) وتجيك.</small></p></div></div></body></html>""",
                         content_type="text/html")
@@ -133,8 +133,8 @@ async def home(request):
     for g in sorted(bot.guilds, key=lambda x: -x.member_count if x.member_count else 0):
         cards.append(f'<div class="card row"><div style="flex:1"><b>{esc(g.name)}</b><br><small>{g.member_count or "?"} عضو</small></div>'
                      f'<a class="btn" href="/dashboard/server/{g.id}">إدارة السيرفر</a></div>')
-    body = (f'<h2>🌐 السيرفرات</h2>{"".join(cards) or "<div class=card>البوت مو في أي سيرفر</div>"}'
-            f'<div class="card"><b>➕ دعوة البوت لسيرفر (مع صلاحيات السلاش)</b><br><br><a class="btn" href="{esc(invite_url())}">رابط الدعوة</a></div>')
+    body = (f'<h2>السيرفرات</h2>{"".join(cards) or "<div class=card>البوت مو في أي سيرفر</div>"}'
+            f'<div class="card"><b>دعوة البوت لسيرفر (مع صلاحيات السلاش)</b><br><br><a class="btn" href="{esc(invite_url())}">رابط الدعوة</a></div>')
     return layout(body, request)
 
 
@@ -156,12 +156,12 @@ async def server_page(request):
     rows = "".join(
         f'<tr><td>{(guild.get_member(uid).display_name if guild.get_member(uid) else d.get("name") or "—")}</td><td><code>{uid}</code></td>'
         f'<td>{d.get("points", 0)}</td><td>{d.get("coins", 0)}</td></tr>' for uid, d in top)
-    body = f"""<h2>🏠 {esc(guild.name)}</h2>
+    body = f"""<h2> {esc(guild.name)}</h2>
 <div class="card"><form method="post" action="/dashboard/server/{gid}/save">
-<label>🔣 بادئة الأوامر (فاضي = بدون بادئة) <input name="prefix" value="{esc(cfg.get('prefix', ''))}" maxlength="5" placeholder="مثال: !"></label>
-<label>🎭 الرتبة اللي تقدر تشغّل الألعاب <select name="role">{opts}</select></label>
-<button>💾 حفظ</button></form></div>
-<h2>⭐ النقاط والعملات</h2>
+<label>بادئة الأوامر (فاضي = بدون بادئة) <input name="prefix" value="{esc(cfg.get('prefix', ''))}" maxlength="5" placeholder="مثال: !"></label>
+<label>الرتبة اللي تقدر تشغّل الألعاب <select name="role">{opts}</select></label>
+<button>حفظ</button></form></div>
+<h2>النقاط والعملات</h2>
 <div class="card"><form method="post" action="/dashboard/server/{gid}/points">
 <label>النوع <select name="kind"><option value="points">نقاط</option><option value="coins">عملات</option></select></label>
 <label>العملية <select name="action"><option value="add">إضافة</option><option value="remove">خصم</option><option value="set">تعيين</option></select></label>
@@ -216,12 +216,12 @@ async def server_reset(request):
 @guard
 async def settings_page(request):
     s = DB.settings
-    body = f"""<h2>⚙️ إعدادات عامة</h2><div class="card"><form method="post" action="/dashboard/settings">
-<label>💬 وقت النقاش في المافيا (ثواني) <input type="number" min="10" max="600" name="discussion" value="{s['discussion']}"></label>
-<label>🪙 مكافأة اليومي (عملات) <input type="number" min="1" max="1000" name="daily" value="{s['daily']}"></label>
-<label><input type="checkbox" name="ping_here" {'checked' if s.get('ping_here', True) else ''}> منشن @here عند فتح لوبي</label>
-<label><input type="checkbox" name="afk_kick" {'checked' if s['afk_kick'] else ''}> طرد اللاعب اللي ما يتفاعل من اللعبة</label>
-<button>💾 حفظ</button></form></div>"""
+    body = f"""<h2>إعدادات عامة</h2><div class="card"><form method="post" action="/dashboard/settings">
+<label>وقت النقاش في المافيا (ثواني) <input type="number" min="10" max="600" name="discussion" value="{s['discussion']}"></label>
+<label>مكافأة اليومي (عملات) <input type="number" min="1" max="1000" name="daily" value="{s['daily']}"></label>
+<label><input type="checkbox" name="ping_here" {'checked' if s.get('ping_here', True) else ''}>منشن @here عند فتح لوبي</label>
+<label><input type="checkbox" name="afk_kick" {'checked' if s['afk_kick'] else ''}>طرد اللاعب اللي ما يتفاعل من اللعبة</label>
+<button>حفظ</button></form></div>"""
     return layout(body, request)
 
 
@@ -250,15 +250,15 @@ async def games_page(request):
         cur = s["timeouts"].get(slug, info["t"])
         lob = ""
         if slug in DEFAULT_LOBBY:
-            lob = (f'<label>⏳ وقت اللوبي (ثواني) <input form="main" type="number" min="5" max="300" name="l_{slug}" '
+            lob = (f'<label>وقت اللوبي (ثواني) <input form="main" type="number" min="5" max="300" name="l_{slug}" '
                    f'value="{s["lobby"].get(slug, DEFAULT_LOBBY[slug])}"></label>')
         rows.append(f"""<div class="card"><div class="row"><img src="/img/{slug}?v={os.path.getmtime(game_image(slug)):.0f}">
 <div style="flex:1"><b>{esc(info['title'])}</b> <small>({esc(name)})</small>
-<label>⏱️ الوقت (ثواني) <input form="main" type="number" min="5" max="600" name="t_{slug}" value="{cur}"></label>{lob}</div>
+<label>الوقت (ثواني) <input form="main" type="number" min="5" max="600" name="t_{slug}" value="{cur}"></label>{lob}</div>
 <form method="post" action="/dashboard/upload" enctype="multipart/form-data"><input type="hidden" name="slug" value="{slug}">
 <input type="file" name="file" accept="image/*" required><button>رفع صورة</button></form>
 <form method="post" action="/dashboard/reset"><input type="hidden" name="slug" value="{slug}"><button class="red">حذف المخصصة</button></form></div></div>""")
-    body = ('<form id="main" method="post" action="/dashboard/games"><button>💾 حفظ كل الأوقات</button></form>'
+    body = ('<form id="main" method="post" action="/dashboard/games"><button>حفظ كل الأوقات</button></form>'
             + "".join(rows) + "<small>الصور المرفوعة تنحفظ في images/custom — على الاستضافة المجانية قد تنمسح عند إعادة النشر.</small>")
     return layout(body, request)
 
@@ -321,9 +321,9 @@ async def questions_page(request):
             f'<tr><td>{esc(" | ".join(x))}</td><td><form method="post" action="/dashboard/q/del"><input type="hidden" name="type" value="{k}">'
             f'<input type="hidden" name="idx" value="{i}"><button class="red">حذف</button></form></td></tr>' for i, x in enumerate(items))
         lists.append(f'<div class="card"><b>{esc(title)}</b> <small>({len(items)} مضافة)</small><table>{li}</table></div>')
-    body = f"""<h2>❓ إضافة أسئلة</h2><div class="card"><form method="post" action="/dashboard/q/add">
+    body = f"""<h2>إضافة أسئلة</h2><div class="card"><form method="post" action="/dashboard/q/add">
 <label>النوع <select name="type">{opts}</select></label>
-<label>السؤال <input name="text" style="width:100%" placeholder="افصل بين الأجزاء بـ |"></label>{hints}<br><br><button>➕ إضافة</button></form></div>{''.join(lists)}"""
+<label>السؤال <input name="text" style="width:100%" placeholder="افصل بين الأجزاء بـ |"></label>{hints}<br><br><button>إضافة</button></form></div>{''.join(lists)}"""
     return layout(body, request)
 
 

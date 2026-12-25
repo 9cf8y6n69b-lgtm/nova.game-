@@ -1,3 +1,4 @@
+import icons
 from common import *
 
 from data_ar import WORDS as _W, PLURALS as _P, OPPOSITES as _O, CAPITALS as _CA, COMPANIES as _CO, FLAGS
@@ -196,12 +197,12 @@ async def solo_rounds(g, title, make, n=5):
                 u["best"] = round(dt, 2)
                 DB.save()
             try:
-                await m.add_reaction("✅")
+                await m.add_reaction(icons.reaction("check"))
             except discord.HTTPException:
                 pass
-            await say(g, "✅ صح", f"{m.author.mention} جاوب في {dt:.1f} ثانية")
+            await say(g, "[[check]] صح", f"{m.author.mention} جاوب في {dt:.1f} ثانية")
         else:
-            await say(g, "⏰ انتهى الوقت", f"الجواب: **{reveal}**")
+            await say(g, "[[clock]] انتهى الوقت", f"الجواب: **{reveal}**")
         await asyncio.sleep(2)
     top = await scoreboard(g, scores)
     if g.event_points and top:
@@ -215,18 +216,18 @@ def solo(name, slug, title, make, t=20):
     GAMES[name] = dict(fn=run, slug=slug, title=title, kind="solo", t=t)
 
 
-solo("اسرع", "fast", "⚡ اسرع", mk_fast, 25)
-solo("فكك", "fakk", "🔨 فكك", mk_fakk, 25)
-solo("شركة", "company", "🏢 شركة", mk_company, 25)
-solo("اشبك", "asbk", "🧷 اشبك", mk_asbk, 25)
-solo("صحح", "fix", "✏️ صحح", mk_fix, 25)
-solo("اعكس", "reverse", "🔄 اعكس", mk_reverse, 25)
-solo("عكس", "opposite", "↔️ عكس", mk_opposite, 20)
-solo("جمع", "plural", "➕ جمع", mk_plural, 20)
-solo("مفرد", "singular", "1️⃣ مفرد", mk_singular, 20)
-solo("حرف", "harf", "🔤 حرف", mk_harf, 25)
-solo("اعلام", "flags", "🏳️ اعلام", mk_flag, 20)
-solo("عواصم", "capitals", "🏛️ عواصم", mk_capital, 20)
-solo("ضرب", "mul", "✖️ ضرب", mk_mul, 20)
-solo("طرح", "sub", "➖ طرح", mk_sub, 20)
-solo("ادمج", "dmj", "🧩 ادمج", mk_dmj, 25)
+solo("اسرع", "fast", "[[bolt]] اسرع", mk_fast, 25)
+solo("فكك", "fakk", "[[hammer]] فكك", mk_fakk, 25)
+solo("شركة", "company", "[[company]] شركة", mk_company, 25)
+solo("اشبك", "asbk", "[[clip]] اشبك", mk_asbk, 25)
+solo("صحح", "fix", "[[pencil]] صحح", mk_fix, 25)
+solo("اعكس", "reverse", "[[refresh]] اعكس", mk_reverse, 25)
+solo("عكس", "opposite", "[[swap]] عكس", mk_opposite, 20)
+solo("جمع", "plural", "[[plus]] جمع", mk_plural, 20)
+solo("مفرد", "singular", "[[n1]] مفرد", mk_singular, 20)
+solo("حرف", "harf", "[[letter]] حرف", mk_harf, 25)
+solo("اعلام", "flags", "[[flag]] اعلام", mk_flag, 20)
+solo("عواصم", "capitals", "[[capital]] عواصم", mk_capital, 20)
+solo("ضرب", "mul", "[[times]] ضرب", mk_mul, 20)
+solo("طرح", "sub", "[[minus]] طرح", mk_sub, 20)
+solo("ادمج", "dmj", "[[puzzle]] ادمج", mk_dmj, 25)

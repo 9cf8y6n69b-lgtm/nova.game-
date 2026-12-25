@@ -17,6 +17,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 import cards
+from transparent import strip_bg
 from cards import DEEP, GOLD, HAT, ICE, PERI, WHITE, ar, bg_crop, font, tpl
 
 DIR = os.path.dirname(os.path.abspath(__file__))
@@ -62,7 +63,7 @@ def build_templates():
     n = 0
     for f in sorted(os.listdir(SRC)):
         if f.endswith(".png"):
-            recolor(Image.open(os.path.join(SRC, f)), 1.5 if f.startswith('start_') else 2.0).save(os.path.join(OUT_TPL, f), optimize=True)
+            strip_bg(recolor(Image.open(os.path.join(SRC, f)))).save(os.path.join(OUT_TPL, f), optimize=True)
             n += 1
     cards._CACHE.clear()
     return n
@@ -81,7 +82,7 @@ EXTRA = ["scatt", "roulettez", "guess", "buttons", "dice", "reverse"]
 def start_image(tname, w=1280):
     t = tpl("start_" + tname)
     img = t  # شفاف بدون خلفية
-    return img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
+    return cards.outline(img.resize((w, int(img.height * w / img.width)), Image.LANCZOS))
 
 
 def build_start():
@@ -192,7 +193,7 @@ def preview(imgs):
     tw, th = 400, 147
     cols = 3
     rows = math.ceil(len(imgs) / cols)
-    sheet = Image.new("RGBA", (cols * tw + (cols + 1) * 10, rows * th + (rows + 1) * 10), (32, 33, 36, 255))
+    sheet = Image.new("RGBA", (cols * tw + (cols + 1) * 10, rows * th + (rows + 1) * 10), (0, 0, 0, 0))
     for k, im in enumerate(imgs):
         r = im.convert('RGBA').resize((tw, th), Image.LANCZOS)
         sheet.alpha_composite(r, (10 + (k % cols) * (tw + 10), 10 + (k // cols) * (th + 10)))

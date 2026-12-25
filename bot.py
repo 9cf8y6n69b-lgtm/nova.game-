@@ -9,6 +9,7 @@ import games_solo  # noqa: F401  (يسجّل الألعاب الفردية)
 import games_group  # noqa: F401  (يسجّل ألعاب السيرفر)
 import games_bomb  # noqa: F401  (يسجّل لعبة بومب)
 from economy import (cmd_points, cmd_top, cmd_coins, cmd_daily, cmd_transfer, cmd_give, cmd_shop, cmd_bag, cmd_event)
+import icons
 from dashboard import start_web, password, base_url, invite_url
 
 TOKEN = os.getenv("DISCORD_TOKEN")
@@ -28,7 +29,7 @@ TWITCH_URL = os.environ.get("TWITCH_URL", "https://www.twitch.tv/temmleostore") 
 
 
 async def apply_status():
-    s = DB.d.get("status", {"text": "Temm Leo Store 🎮", "state": "online", "activity": "streaming"})
+    s = DB.d.get("status", {"text": "Teem Leo", "state": "online", "activity": "streaming"})
     AT = discord.ActivityType
     kinds = {
         "streaming": discord.Streaming(name=s["text"], url=s.get("url") or TWITCH_URL),
@@ -81,15 +82,15 @@ async def t_prefix(ctx, msg, args):
         return await ctx.send(content=f"البيرفكس الحالي: `{cfg.get('prefix') or 'بدون'}`\nلتغييره: `بيرفكس !` — للحذف: `بيرفكس حذف`")
     cfg["prefix"] = "" if norm(args[0]) in ("حذف", "بدون", "-", "لا") else args[0][:5]
     DB.save()
-    await ctx.send(content=f"✅ البيرفكس الآن: `{cfg['prefix'] or 'بدون'}`")
+    await ctx.send(content=f"[[check]] البيرفكس الآن: `{cfg['prefix'] or 'بدون'}`")
 
 
 async def t_dash(ctx, msg, args):
     if not msg.author.guild_permissions.manage_guild:
         return await ctx.send(content="تحتاج صلاحية Manage Server")
     try:
-        await msg.author.send(f"🔗 {base_url()}/login\n🔑 كلمة السر: `{password()}`")
-        await ctx.send(content="📩 أرسلت لك رابط اللوحة وكلمة السر خاص")
+        await msg.author.send(f"[[link]] {base_url()}/login\n[[key]] كلمة السر: `{password()}`")
+        await ctx.send(content="[[mail]] أرسلت لك رابط اللوحة وكلمة السر خاص")
     except discord.HTTPException:
         await ctx.send(content="ما قدرت أرسل لك خاص، افتح الخاص أو استخدم `/dashboard`")
 
@@ -148,6 +149,7 @@ async def on_message(msg: discord.Message):
 @bot.event
 async def setup_hook():
     await start_web()
+    await icons.load(bot)
     await bot.tree.sync()
 
 
@@ -162,7 +164,7 @@ async def on_ready():
 # ================================================================ slash: games
 async def slash_launch(inter: discord.Interaction, name):
     err = await launch(inter.channel, inter.user, name)
-    await inter.response.send_message(err or f"🎮 بدأت لعبة **{name}**", ephemeral=bool(err))
+    await inter.response.send_message(err or f"[[game]] بدأت لعبة **{name}**", ephemeral=bool(err))
 
 
 @bot.tree.command(name="games", description="الألعاب الجماعية")
@@ -248,7 +250,7 @@ async def setprefix(inter: discord.Interaction, prefix: str = ""):
         return await need_admin(inter)
     DB.guild(inter.guild_id)["prefix"] = prefix.strip()
     DB.save()
-    await inter.response.send_message(f"✅ البادئة: `{prefix.strip() or 'بدون'}`")
+    await inter.response.send_message(f"[[check]] البادئة: `{prefix.strip() or 'بدون'}`")
 
 
 @bot.tree.command(name="setrole", description="حدد الرتبة اللي تقدر تشغّل الألعاب")
@@ -257,7 +259,7 @@ async def setrole(inter: discord.Interaction, role: discord.Role):
         return await need_admin(inter)
     DB.guild(inter.guild_id)["role"] = role.id
     DB.save()
-    await inter.response.send_message(f"✅ الحين بس {role.mention} (والإدارة) يشغّلون الألعاب", allowed_mentions=NOMENTION)
+    await inter.response.send_message(f"[[check]] الحين بس {role.mention} (والإدارة) يشغّلون الألعاب", allowed_mentions=NOMENTION)
 
 
 @bot.tree.command(name="clearrole", description="السماح للجميع بتشغيل الألعاب")
@@ -266,7 +268,7 @@ async def clearrole(inter: discord.Interaction):
         return await need_admin(inter)
     DB.guild(inter.guild_id).pop("role", None)
     DB.save()
-    await inter.response.send_message("✅ الكل يقدر يشغّل الألعاب")
+    await inter.response.send_message("[[check]] الكل يقدر يشغّل الألعاب")
 
 
 @bot.tree.command(name="addpoints", description="إضافة نقاط للاعب (سالب للخصم)")
@@ -277,7 +279,7 @@ async def addpoints(inter: discord.Interaction, member: discord.Member, amount: 
     u["points"] = max(0, u["points"] + amount)
     u["name"] = member.display_name
     DB.save()
-    await inter.response.send_message(f"✅ نقاط {member.mention} الآن: **{u['points']}**", allowed_mentions=NOMENTION)
+    await inter.response.send_message(f"[[check]] نقاط {member.mention} الآن: **{u['points']}**", allowed_mentions=NOMENTION)
 
 
 @bot.tree.command(name="addcoins", description="إضافة عملات للاعب (سالب للخصم)")
@@ -287,7 +289,7 @@ async def addcoins(inter: discord.Interaction, member: discord.Member, amount: i
     u = DB.user(inter.guild_id, member.id)
     u["coins"] = max(0, u["coins"] + amount)
     DB.save()
-    await inter.response.send_message(f"✅ عملات {member.mention} الآن: **{u['coins']}**", allowed_mentions=NOMENTION)
+    await inter.response.send_message(f"[[check]] عملات {member.mention} الآن: **{u['coins']}**", allowed_mentions=NOMENTION)
 
 
 @bot.tree.command(name="resetpoints", description="تصفير نقاط لاعب (أو كل السيرفر لو ما حددت)")
@@ -297,11 +299,11 @@ async def resetpoints(inter: discord.Interaction, member: discord.Member = None)
     users = DB.guild(inter.guild_id).get("users", {})
     if member:
         DB.user(inter.guild_id, member.id)["points"] = 0
-        msg = f"✅ تم تصفير نقاط {member.mention}"
+        msg = f"[[check]] تم تصفير نقاط {member.mention}"
     else:
         for u in users.values():
             u["points"] = 0
-        msg = "✅ تم تصفير نقاط كل السيرفر"
+        msg = "[[check]] تم تصفير نقاط كل السيرفر"
     DB.save()
     await inter.response.send_message(msg, allowed_mentions=NOMENTION)
 
@@ -322,14 +324,14 @@ async def setstatus(inter: discord.Interaction, text: str, state: app_commands.C
                       "activity": activity.value if activity else "streaming", "url": (url or "").strip()}
     DB.save()
     await apply_status()
-    await inter.response.send_message("✅ تم تغيير حالة البوت", ephemeral=True)
+    await inter.response.send_message("[[check]] تم تغيير حالة البوت", ephemeral=True)
 
 
 @bot.tree.command(name="dashboard", description="رابط لوحة التحكم وكلمة السر")
 async def dashboard_cmd(inter: discord.Interaction):
     if not is_admin(inter):
         return await need_admin(inter)
-    await inter.response.send_message(f"🔗 {base_url()}/login\n🔑 كلمة السر: `{password()}`", ephemeral=True)
+    await inter.response.send_message(f"[[link]] {base_url()}/login\n[[key]] كلمة السر: `{password()}`", ephemeral=True)
 
 
 if __name__ == "__main__":
